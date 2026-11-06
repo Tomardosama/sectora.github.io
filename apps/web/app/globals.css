@@ -25,3 +25,93 @@ h2 { font-size: 19px; margin: 18px 0 9px; }
 .panel p, footer { color: var(--muted); line-height: 1.6; font-size: 14px; }
 footer { padding-top: 44px; }
 @media (max-width: 720px) { .hero { padding: 76px 0 56px; } .grid { grid-template-columns: 1fr; } .status { display: none; } }
+.form-panel {
+  max-width: 760px;
+  margin: 0 0 64px;
+  padding: 32px;
+  border: 1px solid #26344b;
+  background: rgba(18, 26, 45, .9);
+  border-radius: 16px;
+}
+
+.form-panel h2 {
+  font-size: 26px;
+  margin: 14px 0;
+}
+
+.form-intro {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.form-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-panel label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.form-panel input,
+.form-panel textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #34445e;
+  border-radius: 9px;
+  background: #0b1020;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.form-panel input:focus,
+.form-panel textarea:focus {
+  outline: 2px solid var(--accent);
+}
+
+.form-panel button {
+  margin-top: 16px;
+  background: var(--accent);
+  color: #0b1720;
+  cursor: pointer;
+}
+
+.form-panel button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.error-message {
+  color: #ff9999;
+  margin-top: 20px;
+}
+
+.result-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: rgba(156, 231, 210, .06);
+  overflow-wrap: anywhere;
+}
+
+.success-title {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.result-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .form-panel {
+    padding: 20px;
+  }
+}
