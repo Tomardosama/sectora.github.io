@@ -9,6 +9,11 @@ type ApiResult = {
     name: string;
     description: string;
     goal: string;
+    inputs: { name: string; description: string }[];
+    tools: string[];
+    autonomy_level: string;
+    approval_required: boolean;
+    success_criteria: string[];
   };
 };
 
@@ -16,6 +21,11 @@ export default function Home() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [goal, setGoal] = useState("");
+  const [autonomy, setAutonomy] = useState("supervised");
+  const [approval, setApproval] = useState(true);
+  const [tools, setTools] = useState("");
+  const [inputs, setInputs] = useState("");
+  const [criteria, setCriteria] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ApiResult | null>(null);
   const [error, setError] = useState("");
@@ -26,39 +36,58 @@ export default function Home() {
     setResult(null);
     setError("");
 
+    const parsedInputs = inputs
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [inputName, ...parts] = line.split("|");
+        return {
+          name: inputName.trim(),
+          description: parts.join("|").trim(),
+        };
+      });
+
+    if (parsedInputs.some((item) => !item.name || !item.description)) {
+      setError("Cada entrada debe tener el formato: nombre | descripción.");
+      setLoading(false);
+      return;
+    }
+
+    const payload = {
+      name,
+      description,
+      goal,
+      inputs: parsedInputs,
+      tools: tools.split("\n").map((item) => item.trim()).filter(Boolean),
+      autonomy_level: autonomy,
+      approval_required: autonomy === "assisted" ? true : approval,
+      success_criteria: criteria.split("\n").map((item) => item.trim()).filter(Boolean),
+    };
+
     try {
       const response = await fetch(
         "http://127.0.0.1:8000/api/v1/agent-specifications/validate",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            description,
-            goal,
-            inputs: [],
-            tools: [],
-            autonomy_level: "supervised",
-            approval_required: true,
-            success_criteria: [],
-          }),
+          body: JSON.stringify(payload),
         }
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.detail?.[0]?.msg || "No se pudo validar la especificación."
-        );
+        const detail = Array.isArray(data.detail)
+          ? data.detail.map((item: { msg: string }) => item.msg).join(" ")
+          : data.detail;
+        throw new Error(detail || "No se pudo validar la especificación.");
       }
 
       setResult(data);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "No se pudo conectar con el servidor."
+        err instanceof Error ? err.message : "No se pudo conectar con el servidor."
       );
     } finally {
       setLoading(false);
@@ -84,63 +113,89 @@ export default function Home() {
       </section>
 
       <section className="form-panel">
-        <p className="eyebrow">PRIMER PASO</p>
-        <h2>¿Qué necesitás resolver en tu empresa?</h2>
+        <p className="eyebrow">DISEÑO DEL AGENTE</p>
+        <h2>Definí qué necesitás</h2>
         <p className="form-intro">
-          Contanos qué tarea querés mejorar o automatizar. Vamos a convertir
-          tu descripción en la estructura inicial de un agente.
+          Completá la información para crear una especificación estructurada.
         </p>
 
         <form onSubmit={createSpecification}>
           <label htmlFor="agent-name">Nombre del agente</label>
-          <input
-            id="agent-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Ej.: Asistente de ventas"
-            required
-            maxLength={80}
-          />
+          <input id="agent-name" value={name} onChange={(e) => setName(e.target.value)}
+            placeholder="Ej.: Asistente de ventas" required maxLength={80} />
 
           <label htmlFor="agent-description">¿Qué función tendrá?</label>
-          <textarea
-            id="agent-description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="Ej.: Ayudar al equipo comercial a gestionar consultas de clientes."
-            required
-            maxLength={500}
-            rows={3}
-          />
+          <textarea id="agent-description" value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Describí su función principal..." required maxLength={500} rows={3} />
 
           <label htmlFor="agent-goal">¿Qué resultado querés conseguir?</label>
-          <textarea
-            id="agent-goal"
-            value={goal}
-            onChange={(event) => setGoal(event.target.value)}
-            placeholder="Ej.: Responder consultas frecuentes y organizar oportunidades comerciales."
-            required
-            maxLength={1000}
-            rows={4}
-          />
+          <textarea id="agent-goal" value={goal} onChange={(e) => setGoal(e.target.value)}
+            placeholder="Describí el resultado esperado..." required maxLength={1000} rows={3} />
+
+          <div className="field-divider">
+            <h3>Entradas de información</h3>
+            <p>¿Qué datos recibirá el agente? Una por línea, con el formato nombre | descripción.</p>
+          </div>
+          <textarea value={inputs} onChange={(e) => setInputs(e.target.value)}
+            placeholder={"consulta_cliente | Pregunta o solicitud del cliente\nemail | Correo electrónico de contacto"}
+            rows={3} />
+
+          <label htmlFor="agent-tools">Herramientas autorizadas</label>
+          <p className="field-help">Escribí una herramienta por línea. Por ahora son permisos declarados, no conexiones activas.</p>
+          <textarea id="agent-tools" value={tools} onChange={(e) => setTools(e.target.value)}
+            placeholder={"search_documents\ncreate_report"} rows={3} />
+
+          <label htmlFor="agent-autonomy">Nivel de autonomía</label>
+          <select id="agent-autonomy" value={autonomy}
+            onChange={(e) => {
+              setAutonomy(e.target.value);
+              if (e.target.value === "assisted") setApproval(true);
+            }}>
+            <option value="assisted">Asistido — solo propone</option>
+            <option value="supervised">Supervisado — requiere aprobación</option>
+            <option value="bounded_autonomous">Autónomo limitado — permisos definidos</option>
+          </select>
+
+          {autonomy !== "assisted" && (
+            <label className="checkbox-label">
+              <input type="checkbox" checked={approval}
+                onChange={(e) => setApproval(e.target.checked)} />
+              Requerir aprobación humana antes de ejecutar acciones
+            </label>
+          )}
+
+          <label htmlFor="agent-criteria">Criterios de éxito</label>
+          <p className="field-help">¿Cómo sabremos que el agente hizo bien su trabajo? Uno por línea.</p>
+          <textarea id="agent-criteria" value={criteria}
+            onChange={(e) => setCriteria(e.target.value)}
+            placeholder={"Responde correctamente las consultas\nOrganiza la información sin omisiones"}
+            rows={3} />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Validando..." : "Enviar y validar agente"}
+            {loading ? "Validando..." : "Crear y validar especificación"}
           </button>
         </form>
 
         {error && <p className="error-message">Error: {error}</p>}
 
-        {result && (
+        {result?.specification && (
           <div className="result-panel">
             <p className="success-title">✓ Especificación validada</p>
             <p>{result.message}</p>
-            <p><strong>Agente:</strong> {result.specification?.name}</p>
-            <p><strong>Objetivo:</strong> {result.specification?.goal}</p>
+            <p><strong>Agente:</strong> {result.specification.name}</p>
+            <p><strong>Objetivo:</strong> {result.specification.goal}</p>
+            <p><strong>Autonomía:</strong> {result.specification.autonomy_level}</p>
+            <p><strong>Aprobación requerida:</strong> {result.specification.approval_required ? "Sí" : "No"}</p>
+            <p><strong>Entradas:</strong> {result.specification.inputs.length}</p>
+            <p><strong>Herramientas declaradas:</strong> {result.specification.tools.length}</p>
+            <p><strong>Criterios de éxito:</strong> {result.specification.success_criteria.length}</p>
             <p className="result-note">
-              Nivel de autonomía: supervisado. Las acciones requieren
-              aprobación según la configuración actual.
+              Esta especificación fue validada por la API. Todavía no crea ni ejecuta un agente.
             </p>
+            <pre className="json-result">
+              {JSON.stringify(result.specification, null, 2)}
+            </pre>
           </div>
         )}
       </section>

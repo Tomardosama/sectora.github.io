@@ -114,4 +114,55 @@ footer { padding-top: 44px; }
   .form-panel {
     padding: 20px;
   }
+}<CodeBlock language="css" editable>
+.field-divider {
+  border-top: 1px solid #26344b;
+  margin-top: 28px;
+  padding-top: 18px;
+}
+
+.field-divider h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.field-divider p,
+.field-help {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form-panel select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #34445e;
+  border-radius: 9px;
+  background: #0b1020;
+  color: var(--text);
+  font: inherit;
+}
+
+.form-panel .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.form-panel .checkbox-label input {
+  width: auto;
+  accent-color: var(--accent);
+}
+
+.json-result {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #080d18;
+  color: #b9e8d8;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
 }
