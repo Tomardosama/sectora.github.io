@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type AgentSpecification = {
   id: number;
@@ -28,6 +28,7 @@ export default function Home() {
   const [result, setResult] = useState<AgentSpecification | null>(null);
   const [agents, setAgents] = useState<AgentSpecification[]>([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   async function loadAgents() {
     try {
@@ -47,6 +48,7 @@ export default function Home() {
     setLoading(true);
     setResult(null);
     setError("");
+    setSuccess("");
 
     const parsedInputs = inputs
       .split("\n")
