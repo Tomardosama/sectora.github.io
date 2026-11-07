@@ -2,19 +2,17 @@
 
 import { useState } from "react";
 
-type ApiResult = {
-  valid: boolean;
-  message: string;
-  specification?: {
-    name: string;
-    description: string;
-    goal: string;
-    inputs: { name: string; description: string }[];
-    tools: string[];
-    autonomy_level: string;
-    approval_required: boolean;
-    success_criteria: string[];
-  };
+type AgentSpecification = {
+  id: number;
+  name: string;
+  description: string;
+  goal: string;
+  inputs: { name: string; description: string }[];
+  tools: string[];
+  autonomy_level: string;
+  approval_required: boolean;
+  success_criteria: string[];
+  created_at: string;
 };
 
 export default function Home() {
@@ -27,8 +25,22 @@ export default function Home() {
   const [inputs, setInputs] = useState("");
   const [criteria, setCriteria] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<ApiResult | null>(null);
+  const [result, setResult] = useState<AgentSpecification | null>(null);
+  const [agents, setAgents] = useState<AgentSpecification[]>([]);
   const [error, setError] = useState("");
+
+  async function loadAgents() {
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/v1/agent-specifications");
+      if (!response.ok) throw new Error("No se pudo cargar la lista de agentes.");
+      const data = await response.json();
+      setAgents(data.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo conectar con la API.");
+    }
+  }
+
+  useEffect(() => { void loadAgents(); }, []);
 
   async function createSpecification(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +79,7 @@ export default function Home() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/v1/agent-specifications/validate",
+        "http://127.0.0.1:8000/api/v1/agent-specifications",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -85,6 +97,8 @@ export default function Home() {
       }
 
       setResult(data);
+      setSuccess(`Agente guardado correctamente. ID: ${data.id}`);
+      await loadAgents();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "No se pudo conectar con el servidor."
@@ -173,29 +187,43 @@ export default function Home() {
             rows={3} />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Validando..." : "Crear y validar especificación"}
+            {loading ? "Guardando..." : "Crear y guardar agente"}
           </button>
         </form>
 
         {error && <p className="error-message">Error: {error}</p>}
 
-        {result?.specification && (
+        {success && <p className="success-title">✓ {success}</p>}
+
+        {result && (
           <div className="result-panel">
-            <p className="success-title">✓ Especificación validada</p>
-            <p>{result.message}</p>
-            <p><strong>Agente:</strong> {result.specification.name}</p>
-            <p><strong>Objetivo:</strong> {result.specification.goal}</p>
-            <p><strong>Autonomía:</strong> {result.specification.autonomy_level}</p>
-            <p><strong>Aprobación requerida:</strong> {result.specification.approval_required ? "Sí" : "No"}</p>
-            <p><strong>Entradas:</strong> {result.specification.inputs.length}</p>
-            <p><strong>Herramientas declaradas:</strong> {result.specification.tools.length}</p>
-            <p><strong>Criterios de éxito:</strong> {result.specification.success_criteria.length}</p>
-            <p className="result-note">
-              Esta especificación fue validada por la API. Todavía no crea ni ejecuta un agente.
-            </p>
-            <pre className="json-result">
-              {JSON.stringify(result.specification, null, 2)}
-            </pre>
+            <p className="success-title">✓ Especificación guardada</p>
+            <p><strong>ID:</strong> {result.id}</p>
+            <p><strong>Agente:</strong> {result.name}</p>
+            <p><strong>Objetivo:</strong> {result.goal}</p>
+            <p><strong>Autonomía:</strong> {result.autonomy_level}</p>
+            <p><strong>Aprobación requerida:</strong> {result.approval_required ? "Sí" : "No"}</p>
+            <p className="result-note">Está guardada en la base de datos local. Todavía no ejecuta tareas.</p>
+            <pre className="json-result">{JSON.stringify(result, null, 2)}</pre>
+          </div>
+        )}
+      </section>
+
+      <section className="form-panel">
+        <p className="eyebrow">BIBLIOTECA</p>
+        <h2>Agentes registrados</h2>
+        <p className="form-intro">Especificaciones guardadas en esta instalación de Agent Factory.</p>
+        {agents.length === 0 ? <p>Todavía no hay agentes registrados.</p> : (
+          <div className="agent-list">
+            {agents.map((agent) => (
+              <article className="panel" key={agent.id}>
+                <p className="number">ID #{agent.id}</p>
+                <h3>{agent.name}</h3>
+                <p>{agent.description}</p>
+                <p className="field-help">Autonomía: {agent.autonomy_level}</p>
+                <button type="button" onClick={() => setResult(agent)}>Ver especificación</button>
+              </article>
+            ))}
           </div>
         )}
       </section>
@@ -218,7 +246,7 @@ export default function Home() {
         </article>
       </section>
 
-      <footer>Agent Factory · Versión inicial 0.1.0</footer>
+      <footer>Agent Factory · Versión inicial 0.2.0</footer>
     </main>
   );
 }
