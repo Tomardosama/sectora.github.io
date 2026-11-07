@@ -3,7 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db
-from .models import AgentSpecification, AgentSpecificationRecord
+from .models import AgentSpecification
+from .orm_models import AgentSpecificationRecord
 
 Base.metadata.create_all(bind=engine)
 
