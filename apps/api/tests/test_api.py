@@ -1,39 +1,109 @@
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
+from app.database import Base, get_db
 from app.main import app
 
-client = TestClient(app)
+
+@pytest.fixture
+def client():
+    # Each test gets an isolated in-memory database; local user data is untouched.
+    test_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    TestingSessionLocal = sessionmaker(
+        bind=test_engine, autoflush=False, autocommit=False
+    )
+    Base.metadata.create_all(bind=test_engine)
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=test_engine)
+    test_engine.dispose()
 
 
-def test_health():
+def valid_payload():
+    return {
+        "name": "Document Manager",
+        "description": "Organiza documentos de una empresa.",
+        "goal": "Clasificar y recuperar documentos con trazabilidad.",
+        "inputs": [{"name": "document", "description": "Archivo recibido"}],
+        "tools": [],
+        "autonomy_level": "supervised",
+        "approval_required": True,
+        "success_criteria": ["Clasificación devuelta al usuario"],
+    }
+
+
+def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
 
 
-def test_valid_agent_specification():
-    payload = {
-        "name": "Document Manager",
-        "description": "Organiza documentos de una empresa.",
-        "goal": "Clasificar y recuperar documentos con trazabilidad.",
-        "autonomy_level": "supervised",
-        "approval_required": True,
-        "tools": [],
-        "success_criteria": ["Clasificación devuelta al usuario"],
-    }
-    response = client.post("/api/v1/agent-specifications/validate", json=payload)
+def test_valid_agent_specification(client):
+    response = client.post(
+        "/api/v1/agent-specifications/validate", json=valid_payload()
+    )
     assert response.status_code == 200
     assert response.json()["valid"] is True
 
 
-def test_autonomous_requires_explicit_tool():
-    payload = {
-        "name": "Document Manager",
-        "description": "Organiza documentos.",
-        "goal": "Clasificar documentos.",
-        "autonomy_level": "bounded_autonomous",
-        "approval_required": False,
-        "tools": [],
-    }
+def test_autonomous_requires_explicit_tool(client):
+    payload = valid_payload()
+    payload.update(
+        {
+            "autonomy_level": "bounded_autonomous",
+            "approval_required": False,
+            "tools": [],
+        }
+    )
     response = client.post("/api/v1/agent-specifications/validate", json=payload)
     assert response.status_code == 422
+
+
+def test_create_and_list_agent_specifications(client):
+    create_response = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    )
+    assert create_response.status_code == 201
+    created = create_response.json()
+    assert created["id"] > 0
+    assert created["name"] == "Document Manager"
+
+    list_response = client.get("/api/v1/agent-specifications")
+    assert list_response.status_code == 200
+    assert len(list_response.json()["items"]) == 1
+    assert list_response.json()["items"][0]["id"] == created["id"]
+
+
+def test_get_agent_specification(client):
+    create_response = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    )
+    specification_id = create_response.json()["id"]
+
+    response = client.get(f"/api/v1/agent-specifications/{specification_id}")
+    assert response.status_code == 200
+    assert response.json()["name"] == "Document Manager"
+
+
+def test_get_missing_agent_specification_returns_404(client):
+    response = client.get("/api/v1/agent-specifications/99999")
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Agent specification not found."
