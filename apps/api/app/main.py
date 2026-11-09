@@ -1,5 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_db
@@ -10,8 +11,8 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Agent Factory API",
-    version="0.2.0",
-    description="API foundation for Agent Factory, including persistent agent specifications.",
+    version="0.3.0",
+    description="Agent Factory API with persistent specifications and an initial intake draft flow.",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -20,6 +21,44 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class IntakeRequest(BaseModel):
+    business_need: str = Field(min_length=15, max_length=3000)
+
+
+def build_intake_draft(business_need: str):
+    """Create a transparent rule-based draft; this is not an LLM-generated result."""
+    cleaned = " ".join(business_need.split())
+    words = cleaned.rstrip(".!?").split()
+    topic = " ".join(words[:5]).strip().capitalize()
+    name = f"Agente de {topic}"[:80]
+
+    lowered = cleaned.lower()
+    inputs = []
+    if any(term in lowered for term in ("document", "archivo", "pdf", "carpeta")):
+        inputs.append({"name": "documentos", "description": "Archivos o documentos que el usuario indique"})
+    if any(term in lowered for term in ("cliente", "consulta", "venta", "email", "correo")):
+        inputs.append({"name": "datos_de_solicitud", "description": "Consulta, datos o mensaje recibido"})
+    if not inputs:
+        inputs.append({"name": "solicitud", "description": "Instrucciones e información proporcionadas por el usuario"})
+
+    return {
+        "name": name,
+        "description": f"Agente diseñado para ayudar con esta necesidad: {cleaned[:430]}",
+        "goal": cleaned[:1000],
+        "inputs": inputs,
+        "tools": [],
+        "autonomy_level": "supervised",
+        "approval_required": True,
+        "success_criteria": [
+            "Cumple el objetivo definido por el usuario",
+            "Solicita aprobación antes de ejecutar acciones externas",
+            "Informa claramente el resultado y los errores"
+        ],
+        "draft_method": "rule_based_preview",
+        "notice": "Borrador inicial basado en reglas. Todavía no utiliza un modelo de IA ni ejecuta herramientas."
+    }
 
 
 def serialize_record(record: AgentSpecificationRecord):
@@ -42,8 +81,13 @@ def health():
     return {
         "status": "ok",
         "service": "agent-factory-api",
-        "version": "0.2.0",
+        "version": "0.3.0",
     }
+
+
+@app.post("/api/v1/intake/draft")
+def create_intake_draft(request: IntakeRequest):
+    return build_intake_draft(request.business_need)
 
 
 @app.post("/api/v1/agent-specifications/validate")
