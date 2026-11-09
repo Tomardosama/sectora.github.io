@@ -147,6 +147,48 @@ def list_agent_specifications(db: Session = Depends(get_db)):
     return {"items": [serialize_record(record) for record in records]}
 
 
+@app.put("/api/v1/agent-specifications/{specification_id}")
+def update_agent_specification(
+    specification_id: int,
+    specification: AgentSpecification,
+    db: Session = Depends(get_db),
+):
+    record = db.get(AgentSpecificationRecord, specification_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Agent specification not found.")
+
+    for field, value in specification.model_dump(mode="json").items():
+        setattr(record, field, value)
+
+    db.commit()
+    db.refresh(record)
+    return serialize_record(record)
+
+
+@app.post("/api/v1/agent-specifications/{specification_id}/duplicate", status_code=201)
+def duplicate_agent_specification(
+    specification_id: int, db: Session = Depends(get_db)
+):
+    original = db.get(AgentSpecificationRecord, specification_id)
+    if original is None:
+        raise HTTPException(status_code=404, detail="Agent specification not found.")
+
+    duplicate = AgentSpecificationRecord(
+        name=f"{original.name} (copia)"[:80],
+        description=original.description,
+        goal=original.goal,
+        inputs=original.inputs,
+        tools=original.tools,
+        autonomy_level=original.autonomy_level,
+        approval_required=original.approval_required,
+        success_criteria=original.success_criteria,
+    )
+    db.add(duplicate)
+    db.commit()
+    db.refresh(duplicate)
+    return serialize_record(duplicate)
+
+
 @app.get("/api/v1/agent-specifications/{specification_id}")
 def get_agent_specification(specification_id: int, db: Session = Depends(get_db)):
     record = db.get(AgentSpecificationRecord, specification_id)
