@@ -15,7 +15,17 @@ type AgentSpecification = {
   created_at: string;
 };
 
+type AgentDraft = Omit<AgentSpecification, "id" | "created_at"> & {
+  draft_method: string;
+  notice: string;
+};
+
+const API_URL = "http://127.0.0.1:8000";
+
 export default function Home() {
+  const [businessNeed, setBusinessNeed] = useState("");
+  const [draft, setDraft] = useState<AgentDraft | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [goal, setGoal] = useState("");
@@ -32,7 +42,7 @@ export default function Home() {
 
   async function loadAgents() {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/v1/agent-specifications");
+      const response = await fetch(`${API_URL}/api/v1/agent-specifications`);
       if (!response.ok) throw new Error("No se pudo cargar la lista de agentes.");
       const data = await response.json();
       setAgents(data.items);
@@ -42,6 +52,40 @@ export default function Home() {
   }
 
   useEffect(() => { void loadAgents(); }, []);
+
+  async function analyzeNeed() {
+    setAnalyzing(true);
+    setError("");
+    setSuccess("");
+    setDraft(null);
+    try {
+      const response = await fetch(`${API_URL}/api/v1/intake/draft`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ business_need: businessNeed }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        const detail = Array.isArray(data.detail)
+          ? data.detail.map((item: { msg: string }) => item.msg).join(" ")
+          : data.detail;
+        throw new Error(detail || "No se pudo analizar la necesidad.");
+      }
+      setDraft(data);
+      setName(data.name);
+      setDescription(data.description);
+      setGoal(data.goal);
+      setInputs(data.inputs.map((item: { name: string; description: string }) => `${item.name} | ${item.description}`).join("\n"));
+      setTools(data.tools.join("\n"));
+      setAutonomy(data.autonomy_level);
+      setApproval(data.approval_required);
+      setCriteria(data.success_criteria.join("\n"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo conectar con la API.");
+    } finally {
+      setAnalyzing(false);
+    }
+  }
 
   async function createSpecification(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,10 +100,7 @@ export default function Home() {
       .filter(Boolean)
       .map((line) => {
         const [inputName, ...parts] = line.split("|");
-        return {
-          name: inputName.trim(),
-          description: parts.join("|").trim(),
-        };
+        return { name: inputName.trim(), description: parts.join("|").trim() };
       });
 
     if (parsedInputs.some((item) => !item.name || !item.description)) {
@@ -80,31 +121,23 @@ export default function Home() {
     };
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/api/v1/agent-specifications",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      );
-
+      const response = await fetch(`${API_URL}/api/v1/agent-specifications`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
       const data = await response.json();
-
       if (!response.ok) {
         const detail = Array.isArray(data.detail)
           ? data.detail.map((item: { msg: string }) => item.msg).join(" ")
           : data.detail;
         throw new Error(detail || "No se pudo validar la especificación.");
       }
-
       setResult(data);
       setSuccess(`Agente guardado correctamente. ID: ${data.id}`);
       await loadAgents();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "No se pudo conectar con el servidor."
-      );
+      setError(err instanceof Error ? err.message : "No se pudo conectar con el servidor.");
     } finally {
       setLoading(false);
     }
@@ -113,26 +146,52 @@ export default function Home() {
   return (
     <main className="shell">
       <nav className="nav">
-        <div className="brand">
-          <span className="brand-mark">A</span> Agent Factory
-        </div>
-        <span className="status">MVP · Fundación técnica</span>
+        <div className="brand"><span className="brand-mark">A</span> Agent Factory</div>
+        <span className="status">MVP · Intake inicial</span>
       </nav>
 
       <section className="hero">
         <p className="eyebrow">AGENTES DE IA PARA EMPRESAS</p>
-        <h1>Convertí tareas de tu negocio en agentes especializados.</h1>
+        <h1>Contanos qué necesita tu negocio. Diseñamos el agente.</h1>
         <p className="intro">
-          Describí un proceso, definí qué puede hacer la IA y construí un
-          agente con herramientas y permisos controlados.
+          Empezá describiendo una tarea o un problema. Revisá la propuesta,
+          ajustá sus permisos y guardá la especificación.
         </p>
       </section>
 
       <section className="form-panel">
-        <p className="eyebrow">DISEÑO DEL AGENTE</p>
-        <h2>Definí qué necesitás</h2>
+        <p className="eyebrow">PASO 1 · CONTANOS TU NECESIDAD</p>
+        <h2>¿Qué tarea querés resolver?</h2>
         <p className="form-intro">
-          Completá la información para crear una especificación estructurada.
+          Describí el proceso, quién lo realiza hoy y qué resultado esperás.
+          Cuanto más contexto compartas, mejor podremos definir el agente.
+        </p>
+        <label htmlFor="business-need">Necesidad de tu empresa</label>
+        <textarea
+          id="business-need"
+          value={businessNeed}
+          onChange={(event) => setBusinessNeed(event.target.value)}
+          placeholder="Ej.: Quiero un agente que reciba facturas por correo, extraiga proveedor, fecha e importe, las ordene por mes y me avise si falta algún dato. No debe pagar ni borrar documentos."
+          rows={5}
+          maxLength={3000}
+        />
+        <button type="button" disabled={analyzing || businessNeed.trim().length < 15} onClick={analyzeNeed}>
+          {analyzing ? "Preparando borrador..." : "Analizar necesidad y proponer agente"}
+        </button>
+        {draft && (
+          <div className="draft-notice">
+            <strong>Borrador preparado para revisar</strong>
+            <p>{draft.notice}</p>
+            <p>Revisá y corregí todos los campos antes de guardar. No se ejecuta ninguna acción.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="form-panel">
+        <p className="eyebrow">PASO 2 · REVISÁ Y AJUSTÁ</p>
+        <h2>Especificación del agente</h2>
+        <p className="form-intro">
+          Estos campos se completan con el borrador. Podés modificarlos antes de guardar.
         </p>
 
         <form onSubmit={createSpecification}>
@@ -151,14 +210,14 @@ export default function Home() {
 
           <div className="field-divider">
             <h3>Entradas de información</h3>
-            <p>¿Qué datos recibirá el agente? Una por línea, con el formato nombre | descripción.</p>
+            <p>Una por línea, con el formato nombre | descripción.</p>
           </div>
           <textarea value={inputs} onChange={(e) => setInputs(e.target.value)}
             placeholder={"consulta_cliente | Pregunta o solicitud del cliente\nemail | Correo electrónico de contacto"}
             rows={3} />
 
           <label htmlFor="agent-tools">Herramientas autorizadas</label>
-          <p className="field-help">Escribí una herramienta por línea. Por ahora son permisos declarados, no conexiones activas.</p>
+          <p className="field-help">Por ahora son permisos declarados, no conexiones activas.</p>
           <textarea id="agent-tools" value={tools} onChange={(e) => setTools(e.target.value)}
             placeholder={"search_documents\ncreate_report"} rows={3} />
 
@@ -182,19 +241,17 @@ export default function Home() {
           )}
 
           <label htmlFor="agent-criteria">Criterios de éxito</label>
-          <p className="field-help">¿Cómo sabremos que el agente hizo bien su trabajo? Uno por línea.</p>
-          <textarea id="agent-criteria" value={criteria}
-            onChange={(e) => setCriteria(e.target.value)}
+          <p className="field-help">Uno por línea.</p>
+          <textarea id="agent-criteria" value={criteria} onChange={(e) => setCriteria(e.target.value)}
             placeholder={"Responde correctamente las consultas\nOrganiza la información sin omisiones"}
             rows={3} />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Guardando..." : "Crear y guardar agente"}
+            {loading ? "Guardando..." : "Aprobar y guardar especificación"}
           </button>
         </form>
 
         {error && <p className="error-message">Error: {error}</p>}
-
         {success && <p className="success-title">✓ {success}</p>}
 
         {result && (
@@ -205,7 +262,7 @@ export default function Home() {
             <p><strong>Objetivo:</strong> {result.goal}</p>
             <p><strong>Autonomía:</strong> {result.autonomy_level}</p>
             <p><strong>Aprobación requerida:</strong> {result.approval_required ? "Sí" : "No"}</p>
-            <p className="result-note">Está guardada en la base de datos local. Todavía no ejecuta tareas.</p>
+            <p className="result-note">Guardada en la base de datos. Todavía no ejecuta tareas.</p>
             <pre className="json-result">{JSON.stringify(result, null, 2)}</pre>
           </div>
         )}
@@ -231,24 +288,11 @@ export default function Home() {
       </section>
 
       <section className="grid">
-        <article className="panel">
-          <span className="number">01</span>
-          <h2>Entendemos tu necesidad</h2>
-          <p>Convertimos una descripción empresarial en requisitos claros.</p>
-        </article>
-        <article className="panel">
-          <span className="number">02</span>
-          <h2>Diseñamos el agente</h2>
-          <p>Definimos objetivo, entradas, herramientas y permisos.</p>
-        </article>
-        <article className="panel">
-          <span className="number">03</span>
-          <h2>Validamos su trabajo</h2>
-          <p>Probamos su estructura antes de habilitar ejecuciones reales.</p>
-        </article>
+        <article className="panel"><span className="number">01</span><h2>Entendemos tu necesidad</h2><p>Convertimos una descripción empresarial en requisitos claros.</p></article>
+        <article className="panel"><span className="number">02</span><h2>Diseñamos el agente</h2><p>Definimos objetivo, entradas, herramientas y permisos.</p></article>
+        <article className="panel"><span className="number">03</span><h2>Validamos su trabajo</h2><p>Revisamos la especificación antes de habilitar ejecuciones.</p></article>
       </section>
-
-      <footer>Agent Factory · Versión inicial 0.2.0</footer>
+      <footer>Agent Factory · Versión inicial 0.3.0</footer>
     </main>
   );
 }
