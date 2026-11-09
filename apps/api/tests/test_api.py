@@ -56,6 +56,26 @@ def test_health(client):
     assert response.json()["status"] == "ok"
 
 
+def test_intake_draft_returns_safe_editable_specification(client):
+    response = client.post(
+        "/api/v1/intake/draft",
+        json={"business_need": "Quiero organizar documentos y archivos de clientes."},
+    )
+    assert response.status_code == 200
+    draft = response.json()
+    assert draft["name"].startswith("Agente de ")
+    assert draft["inputs"][0]["name"] == "documentos"
+    assert draft["tools"] == []
+    assert draft["autonomy_level"] == "supervised"
+    assert draft["approval_required"] is True
+    assert draft["draft_method"] == "rule_based_preview"
+
+
+def test_intake_rejects_too_short_request(client):
+    response = client.post("/api/v1/intake/draft", json={"business_need": "Ayuda"})
+    assert response.status_code == 422
+
+
 def test_valid_agent_specification(client):
     response = client.post(
         "/api/v1/agent-specifications/validate", json=valid_payload()
