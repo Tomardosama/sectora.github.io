@@ -27,12 +27,30 @@ class IntakeRequest(BaseModel):
     business_need: str = Field(min_length=15, max_length=3000)
 
 
+def suggest_agent_name(text: str) -> str:
+    lowered = text.lower()
+    if any(term in lowered for term in ("factura", "facturas", "proveedor", "importe")):
+        return "Gestor de facturas"
+    if any(term in lowered for term in ("documento", "documentos", "archivo", "archivos", "carpeta")):
+        return "Gestor de documentos"
+    if any(term in lowered for term in ("cliente", "clientes", "consulta", "consultas")):
+        return "Asistente de atención al cliente"
+    if any(term in lowered for term in ("venta", "ventas", "comercial", "prospecto")):
+        return "Asistente comercial"
+
+    cleaned = text.strip(" .!?")
+    for prefix in ("quiero un agente que ", "necesito un agente que ", "quiero que un agente "):
+        if cleaned.lower().startswith(prefix):
+            cleaned = cleaned[len(prefix):]
+            break
+    topic = " ".join(cleaned.split()[:5]).strip().capitalize()
+    return f"Agente de {topic}"[:80]
+
+
 def build_intake_draft(business_need: str):
     """Create a transparent rule-based draft; this is not an LLM-generated result."""
     cleaned = " ".join(business_need.split())
-    words = cleaned.rstrip(".!?").split()
-    topic = " ".join(words[:5]).strip().capitalize()
-    name = f"Agente de {topic}"[:80]
+    name = suggest_agent_name(cleaned)
 
     lowered = cleaned.lower()
     inputs = []
