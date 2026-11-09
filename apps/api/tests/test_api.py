@@ -141,6 +141,45 @@ def test_get_agent_specification(client):
     assert response.json()["name"] == "Document Manager"
 
 
+def test_update_agent_specification(client):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+    updated_payload = valid_payload()
+    updated_payload["name"] = "Gestor de documentos actualizado"
+    updated_payload["goal"] = "Clasificar, etiquetar y recuperar documentos."
+
+    response = client.put(
+        f"/api/v1/agent-specifications/{created['id']}",
+        json=updated_payload,
+    )
+    assert response.status_code == 200
+    assert response.json()["name"] == "Gestor de documentos actualizado"
+    assert response.json()["goal"] == "Clasificar, etiquetar y recuperar documentos."
+
+
+def test_duplicate_agent_specification(client):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/duplicate"
+    )
+    assert response.status_code == 201
+    duplicate = response.json()
+    assert duplicate["id"] != created["id"]
+    assert duplicate["name"] == "Document Manager (copia)"
+    assert duplicate["goal"] == created["goal"]
+
+
+def test_update_missing_agent_specification_returns_404(client):
+    response = client.put(
+        "/api/v1/agent-specifications/99999", json=valid_payload()
+    )
+    assert response.status_code == 404
+
+
 def test_get_missing_agent_specification_returns_404(client):
     response = client.get("/api/v1/agent-specifications/99999")
     assert response.status_code == 404
