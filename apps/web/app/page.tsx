@@ -18,6 +18,8 @@ type AgentSpecification = {
 type AgentDraft = Omit<AgentSpecification, "id" | "created_at"> & {
   draft_method: string;
   notice: string;
+  clarifying_questions: string[];
+  missing_information: string[];
 };
 
 const API_URL = "http://127.0.0.1:8000";
@@ -182,6 +184,18 @@ export default function Home() {
           <div className="draft-notice">
             <strong>Borrador preparado para revisar</strong>
             <p>{draft.notice}</p>
+            {draft.missing_information.length > 0 && (
+              <div>
+                <strong>Información pendiente</strong>
+                <ul>{draft.missing_information.map((item, index) => <li key={index}>{item}</li>)}</ul>
+              </div>
+            )}
+            {draft.clarifying_questions.length > 0 && (
+              <div>
+                <strong>Preguntas para mejorar el agente</strong>
+                <ul>{draft.clarifying_questions.map((question, index) => <li key={index}>{question}</li>)}</ul>
+              </div>
+            )}
             <p>Revisá y corregí todos los campos antes de guardar. No se ejecuta ninguna acción.</p>
           </div>
         )}
