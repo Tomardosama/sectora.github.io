@@ -63,7 +63,7 @@ def test_intake_draft_returns_safe_editable_specification(client):
     )
     assert response.status_code == 200
     draft = response.json()
-    assert draft["name"] == "Gestor de facturas"
+    assert draft["name"] == "Gestor de documentos"
     assert draft["inputs"][0]["name"] == "documentos"
     assert draft["tools"] == []
     assert draft["autonomy_level"] == "supervised"
