@@ -56,7 +56,26 @@ def test_health(client):
     assert response.json()["status"] == "ok"
 
 
-def test_intake_draft_returns_safe_editable_specification(client):
+def test_intake_draft_returns_safe_editable_specification(client, monkeypatch):
+    from app import main
+
+    def fake_generate_agent_draft(_business_need):
+        return {
+            "name": "Gestor de documentos",
+            "description": "Organiza documentos de clientes.",
+            "goal": "Clasificar documentos y facilitar su recuperación.",
+            "inputs": [{"name": "documentos", "description": "Archivos recibidos"}],
+            "tools": [],
+            "autonomy_level": "supervised",
+            "approval_required": True,
+            "success_criteria": ["Clasificación correcta"],
+            "clarifying_questions": ["¿Qué formatos de archivo recibís?"],
+            "missing_information": ["Formatos de archivo"],
+            "draft_method": "openai_structured_output",
+            "notice": "Borrador generado con IA.",
+        }
+
+    monkeypatch.setattr(main, "generate_agent_draft", fake_generate_agent_draft)
     response = client.post(
         "/api/v1/intake/draft",
         json={"business_need": "Quiero organizar documentos y archivos de clientes."},
@@ -68,7 +87,8 @@ def test_intake_draft_returns_safe_editable_specification(client):
     assert draft["tools"] == []
     assert draft["autonomy_level"] == "supervised"
     assert draft["approval_required"] is True
-    assert draft["draft_method"] == "rule_based_preview"
+    assert draft["draft_method"] == "openai_structured_output"
+    assert draft["clarifying_questions"]
 
 
 def test_intake_rejects_too_short_request(client):
