@@ -129,7 +129,7 @@ def generate_openai_draft(business_need: str) -> dict:
 
 
 def generate_agent_draft(business_need: str) -> dict:
-    provider = os.getenv("AI_PROVIDER", "local").strip().lower()
+    provider = os.getenv("AI_PROVIDER", "local").strip().lower() or "local"
     if provider == "local":
         return generate_local_draft(business_need)
     if provider == "openai":
