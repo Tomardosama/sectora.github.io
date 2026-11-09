@@ -35,6 +35,17 @@ uvicorn app.main:app --reload
 API: http://127.0.0.1:8000  
 Documentación interactiva: http://127.0.0.1:8000/docs
 
+## Configurar el proveedor de IA
+
+El intake utiliza OpenAI Responses API con salida estructurada validada por Pydantic.
+
+1. Copiá `apps/api/.env.example` como `apps/api/.env`.
+2. Completá `OPENAI_API_KEY` con tu clave de API y `OPENAI_MODEL` con un modelo habilitado para tu proyecto.
+3. Instalá las dependencias del backend con `python -m pip install -r apps/api/requirements.txt`.
+4. Reiniciá Uvicorn.
+
+La clave real debe permanecer en `.env`, que está excluido de Git. No la pegues en el código, en el frontend ni en GitHub. La generación con IA no se ejecuta si falta la configuración: la API devuelve un error explícito. El modelo propone una especificación; las herramientas quedan vacías y la autonomía permanece supervisada hasta que exista un sistema de permisos implementado en backend.
+
 ## Ejecutar el frontend
 
 En otra terminal:
