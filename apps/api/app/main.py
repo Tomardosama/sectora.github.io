@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from .ai_service import generate_agent_draft
 from .database import Base, engine, get_db
 from .models import AgentSpecification
 from .orm_models import AgentSpecificationRecord
@@ -105,7 +106,15 @@ def health():
 
 @app.post("/api/v1/intake/draft")
 def create_intake_draft(request: IntakeRequest):
-    return build_intake_draft(request.business_need)
+    try:
+        return generate_agent_draft(request.business_need)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="No se pudo generar el borrador con el proveedor de IA. Revisá la configuración y volvé a intentar.",
+        ) from exc
 
 
 @app.post("/api/v1/agent-specifications/validate")
