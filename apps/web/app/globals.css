@@ -114,7 +114,7 @@ footer { padding-top: 44px; }
   .form-panel {
     padding: 20px;
   }
-}<CodeBlock language="css" editable>
+}
 .field-divider {
   border-top: 1px solid #26344b;
   margin-top: 28px;
