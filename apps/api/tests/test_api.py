@@ -169,8 +169,14 @@ def test_duplicate_agent_specification(client):
     assert response.status_code == 201
     duplicate = response.json()
     assert duplicate["id"] != created["id"]
-    assert duplicate["name"] == "Document Manager (copia)"
+    assert duplicate["name"] == "Document Manager (copia 2)"
     assert duplicate["goal"] == created["goal"]
+
+    second_response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/duplicate"
+    )
+    assert second_response.status_code == 201
+    assert second_response.json()["name"] == "Document Manager (copia 3)"
 
 
 def test_update_missing_agent_specification_returns_404(client):
