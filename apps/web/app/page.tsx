@@ -41,6 +41,7 @@ export default function Home() {
   const [agents, setAgents] = useState<AgentSpecification[]>([]);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   async function loadAgents() {
     try {
@@ -54,6 +55,37 @@ export default function Home() {
   }
 
   useEffect(() => { void loadAgents(); }, []);
+
+  function editAgent(agent: AgentSpecification) {
+    setEditingId(agent.id);
+    setName(agent.name);
+    setDescription(agent.description);
+    setGoal(agent.goal);
+    setInputs(agent.inputs.map((item) => `${item.name} | ${item.description}`).join("\\n"));
+    setTools(agent.tools.join("\\n"));
+    setAutonomy(agent.autonomy_level);
+    setApproval(agent.approval_required);
+    setCriteria(agent.success_criteria.join("\\n"));
+    setError("");
+    setSuccess(`Editando el agente #${agent.id}. Guardá los cambios para actualizarlos.`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function duplicateAgent(agentId: number) {
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch(`${API_URL}/api/v1/agent-specifications/${agentId}/duplicate`, {
+        method: "POST",
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "No se pudo duplicar el agente.");
+      setSuccess(`Se creó la copia "${data.name}" (ID: ${data.id}).`);
+      await loadAgents();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo duplicar el agente.");
+    }
+  }
 
   async function analyzeNeed() {
     setAnalyzing(true);
@@ -294,7 +326,7 @@ export default function Home() {
                 <h3>{agent.name}</h3>
                 <p>{agent.description}</p>
                 <p className="field-help">Autonomía: {agent.autonomy_level}</p>
-                <button type="button" onClick={() => setResult(agent)}>Ver especificación</button>
+                <div className="agent-actions">\n                  <button type="button" onClick={() => setResult(agent)}>Ver especificación</button>\n                  <button type="button" className="secondary-button" onClick={() => editAgent(agent)}>Editar</button>\n                  <button type="button" className="secondary-button" onClick={() => duplicateAgent(agent.id)}>Duplicar</button>\n                </div>
               </article>
             ))}
           </div>
