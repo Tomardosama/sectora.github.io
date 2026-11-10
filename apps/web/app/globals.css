@@ -45,3 +45,14 @@ footer { padding-top: 44px; }
 .json-result { margin-top: 18px; padding: 16px; border-radius: 8px; background: #080d18; color: #b9e8d8; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; }
 .draft-notice { margin-top: 20px; padding: 18px; border: 1px solid #526b79; border-radius: 10px; background: rgba(156, 231, 210, .05); line-height: 1.55; }
 .draft-notice p { color: var(--muted); margin-bottom: 0; }
+
+.agent-list { display: grid; gap: 14px; }
+.agent-list .panel { padding: 20px; }
+.agent-list .panel h3 { margin: 8px 0; font-size: 18px; }
+.agent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-panel .agent-actions button { margin-top: 12px; }
+.form-panel button.secondary-button {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid #526b79;
+}
