@@ -1,3 +1,5 @@
+import re
+
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -173,8 +175,20 @@ def duplicate_agent_specification(
     if original is None:
         raise HTTPException(status_code=404, detail="Agent specification not found.")
 
+    base_name = re.sub(r" \(copia(?: \d+)?\)$", "", original.name, flags=re.IGNORECASE)
+    existing_names = {
+        name for (name,) in db.query(AgentSpecificationRecord.name).all()
+    }
+    copy_number = 2
+    while True:
+        suffix = f" (copia {copy_number})"
+        candidate_name = f"{base_name[:80 - len(suffix)]}{suffix}"
+        if candidate_name not in existing_names:
+            break
+        copy_number += 1
+
     duplicate = AgentSpecificationRecord(
-        name=f"{original.name} (copia)"[:80],
+        name=candidate_name,
         description=original.description,
         goal=original.goal,
         inputs=original.inputs,
