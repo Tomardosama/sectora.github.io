@@ -155,8 +155,11 @@ export default function Home() {
     };
 
     try {
-      const response = await fetch(`${API_URL}/api/v1/agent-specifications`, {
-        method: "POST",
+      const endpoint = editingId === null
+        ? `${API_URL}/api/v1/agent-specifications`
+        : `${API_URL}/api/v1/agent-specifications/${editingId}`;
+      const response = await fetch(endpoint, {
+        method: editingId === null ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -168,7 +171,10 @@ export default function Home() {
         throw new Error(detail || "No se pudo validar la especificación.");
       }
       setResult(data);
-      setSuccess(`Agente guardado correctamente. ID: ${data.id}`);
+      setSuccess(editingId === null
+        ? `Agente guardado correctamente. ID: ${data.id}`
+        : `Agente #${data.id} actualizado correctamente.`);
+      setEditingId(null);
       await loadAgents();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo conectar con el servidor.");
@@ -293,8 +299,14 @@ export default function Home() {
             rows={3} />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Guardando..." : "Aprobar y guardar especificación"}
+            {loading ? "Guardando..." : editingId === null ? "Aprobar y guardar especificación" : "Guardar cambios del agente"}
           </button>
+          {editingId !== null && (
+            <button type="button" className="secondary-button" onClick={() => {
+              setEditingId(null);
+              setSuccess("Edición cancelada. Los cambios no se guardaron.");
+            }}>Cancelar edición</button>
+          )}
         </form>
 
         {error && <p className="error-message">Error: {error}</p>}
@@ -326,7 +338,11 @@ export default function Home() {
                 <h3>{agent.name}</h3>
                 <p>{agent.description}</p>
                 <p className="field-help">Autonomía: {agent.autonomy_level}</p>
-                <div className="agent-actions">\n                  <button type="button" onClick={() => setResult(agent)}>Ver especificación</button>\n                  <button type="button" className="secondary-button" onClick={() => editAgent(agent)}>Editar</button>\n                  <button type="button" className="secondary-button" onClick={() => duplicateAgent(agent.id)}>Duplicar</button>\n                </div>
+                <div className="agent-actions">
+                  <button type="button" onClick={() => setResult(agent)}>Ver especificación</button>
+                  <button type="button" className="secondary-button" onClick={() => editAgent(agent)}>Editar</button>
+                  <button type="button" className="secondary-button" onClick={() => duplicateAgent(agent.id)}>Duplicar</button>
+                </div>
               </article>
             ))}
           </div>
