@@ -61,11 +61,11 @@ export default function Home() {
     setName(agent.name);
     setDescription(agent.description);
     setGoal(agent.goal);
-    setInputs(agent.inputs.map((item) => `${item.name} | ${item.description}`).join("\\n"));
-    setTools(agent.tools.join("\\n"));
+    setInputs(agent.inputs.map((item) => `${item.name} | ${item.description}`).join("\n"));
+    setTools(agent.tools.join("\n"));
     setAutonomy(agent.autonomy_level);
     setApproval(agent.approval_required);
-    setCriteria(agent.success_criteria.join("\\n"));
+    setCriteria(agent.success_criteria.join("\n"));
     setError("");
     setSuccess(`Editando el agente #${agent.id}. Guardá los cambios para actualizarlos.`);
     window.scrollTo({ top: 0, behavior: "smooth" });
