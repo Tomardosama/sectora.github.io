@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type AgentSpecification = {
   id: number;
@@ -42,6 +42,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const specificationFormRef = useRef<HTMLFormElement>(null);
 
   async function loadAgents() {
     try {
@@ -68,7 +69,7 @@ export default function Home() {
     setCriteria(agent.success_criteria.join("\n"));
     setError("");
     setSuccess(`Editando el agente #${agent.id}. Guardá los cambios para actualizarlos.`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    specificationFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function duplicateAgent(agentId: number) {
@@ -246,7 +247,7 @@ export default function Home() {
           Estos campos se completan con el borrador. Podés modificarlos antes de guardar.
         </p>
 
-        <form onSubmit={createSpecification}>
+        <form ref={specificationFormRef} onSubmit={createSpecification}>
           <label htmlFor="agent-name">Nombre del agente</label>
           <input id="agent-name" value={name} onChange={(e) => setName(e.target.value)}
             placeholder="Ej.: Asistente de ventas" required maxLength={80} />
