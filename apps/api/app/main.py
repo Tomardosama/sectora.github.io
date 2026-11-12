@@ -34,6 +34,20 @@ class DryRunRequest(BaseModel):
     input_text: str = Field(min_length=1, max_length=5000)
 
 
+TOOL_CATALOG = [
+    {
+        "id": "documents.read",
+        "name": "Lectura de documentos",
+        "description": "Permite leer documentos proporcionados explícitamente al agente.",
+        "category": "documents",
+        "permission_level": "read_only",
+        "requires_human_approval": False,
+        "implementation_status": "not_implemented",
+        "enabled": False,
+    }
+]
+
+
 def suggest_agent_name(text: str) -> str:
     lowered = text.lower()
     if any(term in lowered for term in ("factura", "facturas", "proveedor", "importe")):
@@ -107,6 +121,15 @@ def health():
         "status": "ok",
         "service": "agent-factory-api",
         "version": "0.3.0",
+    }
+
+
+@app.get("/api/v1/tools")
+def list_available_tools():
+    """Return the centrally defined tool catalog; no tool is executable yet."""
+    return {
+        "items": TOOL_CATALOG,
+        "notice": "Catálogo informativo. Las integraciones están deshabilitadas y no ejecutan acciones.",
     }
 
 
