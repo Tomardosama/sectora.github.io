@@ -56,3 +56,14 @@ footer { padding-top: 44px; }
   color: var(--accent);
   border: 1px solid #526b79;
 }
+
+
+.execution-controls { margin-top: 14px; padding-top: 14px; border-top: 1px solid #26344b; }
+.execution-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.execution-panel label { font-size: 14px; font-weight: 700; }
+.execution-panel textarea { width: 100%; padding: 14px; border: 1px solid #34445e; border-radius: 9px; background: #0b1020; color: var(--text); font: inherit; resize: vertical; }
+.execution-result, .execution-history { margin-top: 12px; padding: 16px; border: 1px solid #34445e; border-radius: 10px; background: rgba(8, 13, 24, .7); }
+.execution-result h4, .execution-history h4 { margin: 12px 0 8px; }
+.planned-action { margin-top: 10px; padding: 12px; border-left: 2px solid var(--accent); background: rgba(156, 231, 210, .04); }
+.planned-action p, .execution-history p { margin: 6px 0; }
+.planned-action span { color: var(--muted); font-size: 12px; }
