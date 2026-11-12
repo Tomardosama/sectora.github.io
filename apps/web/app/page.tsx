@@ -15,6 +15,17 @@ type AgentSpecification = {
   created_at: string;
 };
 
+type AvailableTool = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  permission_level: string;
+  requires_human_approval: boolean;
+  implementation_status: string;
+  enabled: boolean;
+};
+
 type AgentExecution = {
   id: number;
   agent_specification_id: number;
@@ -53,7 +64,8 @@ export default function Home() {
   const [goal, setGoal] = useState("");
   const [autonomy, setAutonomy] = useState("supervised");
   const [approval, setApproval] = useState(true);
-  const [tools, setTools] = useState("");
+  const [tools, setTools] = useState<string[]>([]);
+  const [availableTools, setAvailableTools] = useState<AvailableTool[]>([]);
   const [inputs, setInputs] = useState("");
   const [criteria, setCriteria] = useState("");
   const [loading, setLoading] = useState(false);
@@ -69,6 +81,17 @@ export default function Home() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const specificationFormRef = useRef<HTMLFormElement>(null);
 
+  async function loadTools() {
+    try {
+      const response = await fetch(`${API_URL}/api/v1/tools`);
+      if (!response.ok) throw new Error("No se pudo cargar el catálogo de herramientas.");
+      const data = await response.json();
+      setAvailableTools(data.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo cargar el catálogo.");
+    }
+  }
+
   async function loadAgents() {
     try {
       const response = await fetch(`${API_URL}/api/v1/agent-specifications`);
@@ -80,7 +103,7 @@ export default function Home() {
     }
   }
 
-  useEffect(() => { void loadAgents(); }, []);
+  useEffect(() => { void loadAgents(); void loadTools(); }, []);
 
   function editAgent(agent: AgentSpecification) {
     setEditingId(agent.id);
@@ -88,7 +111,7 @@ export default function Home() {
     setDescription(agent.description);
     setGoal(agent.goal);
     setInputs(agent.inputs.map((item) => `${item.name} | ${item.description}`).join("\n"));
-    setTools(agent.tools.join("\n"));
+    setTools(agent.tools);
     setAutonomy(agent.autonomy_level);
     setApproval(agent.approval_required);
     setCriteria(agent.success_criteria.join("\n"));
@@ -168,7 +191,7 @@ export default function Home() {
       setDescription(data.description);
       setGoal(data.goal);
       setInputs(data.inputs.map((item: { name: string; description: string }) => `${item.name} | ${item.description}`).join("\n"));
-      setTools(data.tools.join("\n"));
+      setTools(data.tools);
       setAutonomy(data.autonomy_level);
       setApproval(data.approval_required);
       setCriteria(data.success_criteria.join("\n"));
@@ -206,7 +229,7 @@ export default function Home() {
       description,
       goal,
       inputs: parsedInputs,
-      tools: tools.split("\n").map((item) => item.trim()).filter(Boolean),
+      tools,
       autonomy_level: autonomy,
       approval_required: autonomy === "assisted" ? true : approval,
       success_criteria: criteria.split("\n").map((item) => item.trim()).filter(Boolean),
@@ -326,10 +349,30 @@ export default function Home() {
             placeholder={"consulta_cliente | Pregunta o solicitud del cliente\nemail | Correo electrónico de contacto"}
             rows={3} />
 
-          <label htmlFor="agent-tools">Herramientas autorizadas</label>
-          <p className="field-help">Por ahora son permisos declarados, no conexiones activas.</p>
-          <textarea id="agent-tools" value={tools} onChange={(e) => setTools(e.target.value)}
-            placeholder={"search_documents\ncreate_report"} rows={3} />
+          <div className="field-divider">
+            <h3>Herramientas autorizadas</h3>
+            <p>Elegí capacidades del catálogo. La selección declara permisos, pero no activa integraciones.</p>
+          </div>
+          {availableTools.length === 0 ? (
+            <p className="field-help">No hay herramientas disponibles en el catálogo.</p>
+          ) : availableTools.map((tool) => (
+            <label className="checkbox-label" key={tool.id}>
+              <input type="checkbox" checked={tools.includes(tool.id)} disabled={!tool.enabled}
+                onChange={(event) => setTools((current) =>
+                  event.target.checked ? [...current, tool.id] : current.filter((item) => item !== tool.id)
+                )}
+              />
+              <span>
+                <strong>{tool.name}</strong> <code>{tool.id}</code>
+                <br />
+                <span className="field-help">{tool.description}</span>
+                <br />
+                <span className="field-help">
+                  Permiso: {tool.permission_level} · Estado: {tool.implementation_status === "not_implemented" ? "Integración no implementada" : tool.implementation_status}
+                </span>
+              </span>
+            </label>
+          ))}
 
           <label htmlFor="agent-autonomy">Nivel de autonomía</label>
           <select id="agent-autonomy" value={autonomy}
