@@ -207,7 +207,7 @@ def duplicate_agent_specification(
     return serialize_record(duplicate)
 
 
-def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, agent_inputs: list) -> list[dict]:
+def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, agent_inputs: list, agent_tools: list[str]) -> list[dict]:
     """Build an offline plan informed by the task and configured inputs; never execute tools."""
     lowered = input_text.lower()
     document_terms = ("documento", "documentos", "archivo", "archivos", "carpeta")
@@ -326,6 +326,29 @@ def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, age
         "requires_approval": False,
         "will_execute": False,
     })
+
+    # A configured tool name is only an authorization declaration, not a live integration.
+    required_tools = {
+        "extract_invoice_fields": "documents.read",
+        "inspect_contract_dates": "documents.read",
+        "compare_document_candidates": "documents.read",
+        "classify_documents": "documents.read",
+    }
+    configured_tools = set(agent_tools or [])
+    for action in actions:
+        required_tool = required_tools.get(action["id"])
+        if required_tool:
+            authorized = required_tool in configured_tools
+            action["required_tool"] = required_tool
+            action["tool_authorized"] = authorized
+            action["execution_status"] = (
+                "authorized_but_not_implemented" if authorized else "tool_not_authorized"
+            )
+        elif action["type"] == "proposal" and action["requires_approval"]:
+            action["execution_status"] = "proposal_requires_human_approval"
+        else:
+            action["execution_status"] = "local_analysis_only"
+
     return actions
 
 
@@ -356,6 +379,7 @@ def create_agent_dry_run(
         specification.name,
         specification.goal,
         specification.inputs or [],
+        specification.tools or [],
     )
     result = {
         "summary": "Plan generado en modo local. No se ejecutó ninguna acción externa.",
