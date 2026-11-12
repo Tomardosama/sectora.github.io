@@ -15,6 +15,26 @@ type AgentSpecification = {
   created_at: string;
 };
 
+type AgentExecution = {
+  id: number;
+  agent_specification_id: number;
+  status: string;
+  input_text: string;
+  planned_actions: {
+    id: string;
+    type: string;
+    description: string;
+    requires_approval: boolean;
+    will_execute: boolean;
+  }[];
+  result: {
+    summary: string;
+    external_actions_executed: number;
+    approval_required_before_real_execution: boolean;
+  };
+  created_at: string;
+};
+
 type AgentDraft = Omit<AgentSpecification, "id" | "created_at"> & {
   draft_method: string;
   notice: string;
@@ -41,6 +61,11 @@ export default function Home() {
   const [agents, setAgents] = useState<AgentSpecification[]>([]);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [runAgentId, setRunAgentId] = useState<number | null>(null);
+  const [runInput, setRunInput] = useState("");
+  const [runningExecution, setRunningExecution] = useState(false);
+  const [executionHistory, setExecutionHistory] = useState<AgentExecution[]>([]);
+  const [activeExecution, setActiveExecution] = useState<AgentExecution | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const specificationFormRef = useRef<HTMLFormElement>(null);
 
@@ -85,6 +110,38 @@ export default function Home() {
       await loadAgents();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo duplicar el agente.");
+    }
+  }
+
+  async function simulateAgent(agentId: number) {
+    setRunningExecution(true);
+    setError("");
+    setSuccess("");
+    setActiveExecution(null);
+    try {
+      const response = await fetch(`${API_URL}/api/v1/agent-specifications/${agentId}/dry-runs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input_text: runInput }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        const detail = Array.isArray(data.detail)
+          ? data.detail.map((item: { msg: string }) => item.msg).join(" ")
+          : data.detail;
+        throw new Error(detail || "No se pudo simular la tarea.");
+      }
+      setActiveExecution(data);
+      const historyResponse = await fetch(`${API_URL}/api/v1/agent-specifications/${agentId}/executions`);
+      if (historyResponse.ok) {
+        const historyData = await historyResponse.json();
+        setExecutionHistory(historyData.items);
+      }
+      setSuccess(`Simulación #${data.id} guardada. No se ejecutaron acciones externas.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo conectar con la API.");
+    } finally {
+      setRunningExecution(false);
     }
   }
 
@@ -343,6 +400,57 @@ export default function Home() {
                   <button type="button" onClick={() => setResult(agent)}>Ver especificación</button>
                   <button type="button" className="secondary-button" onClick={() => editAgent(agent)}>Editar</button>
                   <button type="button" className="secondary-button" onClick={() => duplicateAgent(agent.id)}>Duplicar</button>
+                </div>
+                <div className="execution-controls">
+                  <button type="button" onClick={() => {
+                    setRunAgentId(runAgentId === agent.id ? null : agent.id);
+                    setRunInput("");
+                    setActiveExecution(null);
+                    setExecutionHistory([]);
+                    setError("");
+                  }} className="secondary-button">
+                    {runAgentId === agent.id ? "Cerrar simulador" : "Simular tarea"}
+                  </button>
+                  {runAgentId === agent.id && (
+                    <div className="execution-panel">
+                      <label htmlFor={`run-input-${agent.id}`}>Tarea para {agent.name}</label>
+                      <textarea
+                        id={`run-input-${agent.id}`}
+                        value={runInput}
+                        onChange={(event) => setRunInput(event.target.value)}
+                        placeholder="Ej.: Revisá estos datos y decime qué pasos seguirías..."
+                        rows={3}
+                        maxLength={5000}
+                      />
+                      <button type="button" disabled={runningExecution || !runInput.trim()}
+                        onClick={() => simulateAgent(agent.id)}>
+                        {runningExecution ? "Simulando..." : "Ejecutar simulación segura"}
+                      </button>
+                      {activeExecution && activeExecution.agent_specification_id === agent.id && (
+                        <div className="execution-result">
+                          <p className="success-title">Simulación #{activeExecution.id} · {activeExecution.status}</p>
+                          <p>{activeExecution.result.summary}</p>
+                          <p><strong>Acciones externas ejecutadas:</strong> {activeExecution.result.external_actions_executed}</p>
+                          <h4>Plan propuesto</h4>
+                          {activeExecution.planned_actions.map((action) => (
+                            <div className="planned-action" key={action.id}>
+                              <strong>{action.id}</strong>
+                              <p>{action.description}</p>
+                              <span>{action.will_execute ? "Se ejecutaría" : "No se ejecuta"} · {action.requires_approval ? "Requiere aprobación" : "Sin aprobación externa"}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {executionHistory.length > 0 && (
+                        <div className="execution-history">
+                          <h4>Historial reciente</h4>
+                          {executionHistory.map((execution) => (
+                            <p key={execution.id}>#{execution.id} · {execution.status} · {new Date(execution.created_at).toLocaleString()}</p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
