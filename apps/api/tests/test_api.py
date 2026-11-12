@@ -343,3 +343,15 @@ def test_dry_run_distinguishes_authorized_tool_from_live_integration(client):
     assert action["will_execute"] is False
     assert response.json()["result"]["external_actions_executed"] == 0
 
+def test_tool_catalog_exposes_only_disabled_read_only_capabilities(client):
+    response = client.get("/api/v1/tools")
+    assert response.status_code == 200
+    payload = response.json()
+    assert len(payload["items"]) == 1
+    tool = payload["items"][0]
+    assert tool["id"] == "documents.read"
+    assert tool["permission_level"] == "read_only"
+    assert tool["implementation_status"] == "not_implemented"
+    assert tool["enabled"] is False
+    assert "no ejecutan acciones" in payload["notice"]
+
