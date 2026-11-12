@@ -266,3 +266,41 @@ def test_dry_run_validates_input_and_agent_existence(client):
         json={"input_text": "Procesar los documentos pendientes."},
     )
     assert missing_agent.status_code == 404
+
+
+def test_dry_run_uses_configured_agent_inputs(client):
+    payload = valid_payload()
+    payload["inputs"] = [
+        {"name": "facturas", "description": "Facturas recibidas"},
+        {"name": "proveedores", "description": "Datos de proveedores"},
+    ]
+    created = client.post("/api/v1/agent-specifications", json=payload).json()
+
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": "Organizá las facturas por proveedor."},
+    )
+    assert response.status_code == 201
+    actions = response.json()["planned_actions"]
+    input_check = next(action for action in actions if action["id"] == "check_agent_inputs")
+    assert "facturas" in input_check["description"]
+    assert "proveedores" in input_check["description"]
+
+
+def test_dry_run_can_combine_multiple_task_types(client):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": "Revisá contratos y facturas, detectá duplicados y organizá los documentos."},
+    )
+    assert response.status_code == 201
+    action_ids = [action["id"] for action in response.json()["planned_actions"]]
+    assert "inspect_contract_dates" in action_ids
+    assert "extract_invoice_fields" in action_ids
+    assert "compare_document_candidates" in action_ids
+    assert "classify_documents" in action_ids
+    assert all(action["will_execute"] is False for action in response.json()["planned_actions"])
+
