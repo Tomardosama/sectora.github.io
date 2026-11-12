@@ -211,6 +211,32 @@ def test_dry_run_creates_simulation_without_external_actions(client):
     assert execution["result"]["approval_required_before_real_execution"] is True
 
 
+@pytest.mark.parametrize(
+    ("task", "expected_action"),
+    [
+        ("Organizá mis facturas por proveedor y mes", "extract_invoice_fields"),
+        ("Encontrá contratos que vencen en 30 días", "inspect_contract_dates"),
+        ("Detectá documentos duplicados", "compare_document_candidates"),
+        ("Organizá mis documentos por categoría", "classify_documents"),
+    ],
+)
+def test_dry_run_generates_task_specific_local_plan(client, task, expected_action):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": task},
+    )
+    assert response.status_code == 201
+    execution = response.json()
+    action_ids = [action["id"] for action in execution["planned_actions"]]
+    assert expected_action in action_ids
+    assert execution["result"]["planning_method"] == "local_rules_v1"
+    assert execution["result"]["external_actions_executed"] == 0
+    assert all(action["will_execute"] is False for action in execution["planned_actions"])
+
+
 def test_list_agent_executions(client):
     created = client.post(
         "/api/v1/agent-specifications", json=valid_payload()
