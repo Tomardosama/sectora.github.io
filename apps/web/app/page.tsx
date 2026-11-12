@@ -37,6 +37,9 @@ type AgentExecution = {
     description: string;
     requires_approval: boolean;
     will_execute: boolean;
+    required_tool?: string;
+    tool_authorized?: boolean;
+    execution_status?: string;
   }[];
   result: {
     summary: string;
@@ -357,7 +360,7 @@ export default function Home() {
             <p className="field-help">No hay herramientas disponibles en el catálogo.</p>
           ) : availableTools.map((tool) => (
             <label className="checkbox-label" key={tool.id}>
-              <input type="checkbox" checked={tools.includes(tool.id)} disabled={!tool.enabled}
+              <input type="checkbox" checked={tools.includes(tool.id)}
                 onChange={(event) => setTools((current) =>
                   event.target.checked ? [...current, tool.id] : current.filter((item) => item !== tool.id)
                 )}
@@ -480,6 +483,11 @@ export default function Home() {
                               <strong>{action.id}</strong>
                               <p>{action.description}</p>
                               <span>{action.will_execute ? "Se ejecutaría" : "No se ejecuta"} · {action.requires_approval ? "Requiere aprobación" : "Sin aprobación externa"}</span>
+                              {action.required_tool && (
+                                <p className="field-help">
+                                  Herramienta: {action.required_tool} · {action.tool_authorized ? "Permiso declarado" : "No autorizada"} · {action.execution_status === "authorized_but_not_implemented" ? "Integración aún no implementada" : action.execution_status}
+                                </p>
+                              )}
                             </div>
                           ))}
                         </div>
