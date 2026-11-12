@@ -208,7 +208,7 @@ def duplicate_agent_specification(
 
 
 def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, agent_inputs: list) -> list[dict]:
-    """Build a task-specific, offline plan. It never executes tools or external actions."""
+    """Build an offline plan informed by the task and configured inputs; never execute tools."""
     lowered = input_text.lower()
     document_terms = ("documento", "documentos", "archivo", "archivos", "carpeta")
     invoice_terms = ("factura", "facturas", "proveedor", "importe")
@@ -223,7 +223,23 @@ def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, age
         "will_execute": False,
     }]
 
+    configured_inputs = [
+        item.get("name", "entrada") for item in agent_inputs
+        if isinstance(item, dict) and item.get("name")
+    ]
+    if configured_inputs:
+        input_names = ", ".join(configured_inputs)
+        actions.append({
+            "id": "check_agent_inputs",
+            "type": "analysis",
+            "description": f"Verificar qué información está disponible para las entradas configuradas del agente: {input_names}. Señalar cualquier dato faltante antes de continuar.",
+            "requires_approval": False,
+            "will_execute": False,
+        })
+
+    matched_domain = False
     if any(term in lowered for term in invoice_terms):
+        matched_domain = True
         actions.extend([
             {
                 "id": "extract_invoice_fields",
@@ -240,7 +256,8 @@ def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, age
                 "will_execute": False,
             },
         ])
-    elif any(term in lowered for term in contract_terms):
+    if any(term in lowered for term in contract_terms):
+        matched_domain = True
         actions.extend([
             {
                 "id": "inspect_contract_dates",
@@ -257,7 +274,8 @@ def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, age
                 "will_execute": False,
             },
         ])
-    elif any(term in lowered for term in duplicate_terms):
+    if any(term in lowered for term in duplicate_terms):
+        matched_domain = True
         actions.extend([
             {
                 "id": "compare_document_candidates",
@@ -274,7 +292,8 @@ def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, age
                 "will_execute": False,
             },
         ])
-    elif any(term in lowered for term in document_terms):
+    if any(term in lowered for term in document_terms):
+        matched_domain = True
         actions.extend([
             {
                 "id": "classify_documents",
@@ -291,7 +310,7 @@ def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, age
                 "will_execute": False,
             },
         ])
-    else:
+    if not matched_domain:
         actions.append({
             "id": "prepare_task_proposal",
             "type": "proposal",
