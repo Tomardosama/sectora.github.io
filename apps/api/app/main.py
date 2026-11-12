@@ -207,6 +207,109 @@ def duplicate_agent_specification(
     return serialize_record(duplicate)
 
 
+def build_rule_based_plan(input_text: str, agent_name: str, agent_goal: str, agent_inputs: list) -> list[dict]:
+    """Build a task-specific, offline plan. It never executes tools or external actions."""
+    lowered = input_text.lower()
+    document_terms = ("documento", "documentos", "archivo", "archivos", "carpeta")
+    invoice_terms = ("factura", "facturas", "proveedor", "importe")
+    contract_terms = ("contrato", "contratos", "vencen", "vencimiento", "vence")
+    duplicate_terms = ("duplicado", "duplicados", "repetido", "repetidos")
+
+    actions = [{
+        "id": "understand_request",
+        "type": "analysis",
+        "description": f"Interpretar la solicitud y contrastarla con el objetivo del agente «{agent_name}»: {agent_goal[:240]}",
+        "requires_approval": False,
+        "will_execute": False,
+    }]
+
+    if any(term in lowered for term in invoice_terms):
+        actions.extend([
+            {
+                "id": "extract_invoice_fields",
+                "type": "analysis",
+                "description": "Identificar en las facturas los campos disponibles: proveedor, fecha, número e importe, señalando los datos que falten.",
+                "requires_approval": False,
+                "will_execute": False,
+            },
+            {
+                "id": "propose_invoice_grouping",
+                "type": "proposal",
+                "description": "Proponer una organización de las facturas por proveedor y período, sin mover ni modificar archivos.",
+                "requires_approval": True,
+                "will_execute": False,
+            },
+        ])
+    elif any(term in lowered for term in contract_terms):
+        actions.extend([
+            {
+                "id": "inspect_contract_dates",
+                "type": "analysis",
+                "description": "Localizar fechas de vencimiento en los contratos y marcar los documentos cuya fecha no pueda determinarse.",
+                "requires_approval": False,
+                "will_execute": False,
+            },
+            {
+                "id": "prepare_expiration_report",
+                "type": "proposal",
+                "description": "Preparar un listado de contratos próximos a vencer, con fecha detectada y referencia al documento.",
+                "requires_approval": False,
+                "will_execute": False,
+            },
+        ])
+    elif any(term in lowered for term in duplicate_terms):
+        actions.extend([
+            {
+                "id": "compare_document_candidates",
+                "type": "analysis",
+                "description": "Comparar nombres, tamaños y contenido disponible para detectar posibles documentos duplicados.",
+                "requires_approval": False,
+                "will_execute": False,
+            },
+            {
+                "id": "propose_duplicate_review",
+                "type": "proposal",
+                "description": "Presentar grupos de posibles duplicados para revisión humana; no eliminar ni sobrescribir archivos.",
+                "requires_approval": True,
+                "will_execute": False,
+            },
+        ])
+    elif any(term in lowered for term in document_terms):
+        actions.extend([
+            {
+                "id": "classify_documents",
+                "type": "analysis",
+                "description": "Proponer categorías para los documentos según su contenido y señalar aquellos que no puedan clasificarse con confianza.",
+                "requires_approval": False,
+                "will_execute": False,
+            },
+            {
+                "id": "propose_folder_structure",
+                "type": "proposal",
+                "description": "Diseñar una estructura de carpetas y asignar cada documento a una ubicación sugerida, sin mover ni renombrar archivos.",
+                "requires_approval": True,
+                "will_execute": False,
+            },
+        ])
+    else:
+        actions.append({
+            "id": "prepare_task_proposal",
+            "type": "proposal",
+            "description": "Preparar una propuesta de pasos concretos para cumplir la solicitud e identificar la información que falta.",
+            "requires_approval": True,
+            "will_execute": False,
+        })
+
+    actions.append({
+        "id": "check_result",
+        "type": "validation",
+        "description": "Comprobar que el plan responde a la solicitud y a los criterios de éxito definidos; informar dudas y límites.",
+        "requires_approval": False,
+        "will_execute": False,
+    })
+    return actions
+
+
 def serialize_execution(record: AgentExecutionRecord):
     return {
         "id": record.id,
@@ -229,34 +332,20 @@ def create_agent_dry_run(
     if specification is None:
         raise HTTPException(status_code=404, detail="Agent specification not found.")
 
-    planned_actions = [
-        {
-            "id": "analyze_input",
-            "type": "analysis",
-            "description": (
-                "Analizar la información recibida y contrastarla con el objetivo "
-                "y los criterios de éxito del agente."
-            ),
-            "requires_approval": False,
-            "will_execute": False,
-        },
-        {
-            "id": "prepare_proposal",
-            "type": "proposal",
-            "description": (
-                "Preparar una propuesta de resultado. Cualquier acción externa "
-                "requerirá una autorización explícita en una etapa posterior."
-            ),
-            "requires_approval": True,
-            "will_execute": False,
-        },
-    ]
+    planned_actions = build_rule_based_plan(
+        request.input_text,
+        specification.name,
+        specification.goal,
+        specification.inputs or [],
+    )
     result = {
-        "summary": "Simulación completada. No se ejecutó ninguna acción externa.",
+        "summary": "Plan generado en modo local. No se ejecutó ninguna acción externa.",
+        "planning_method": "local_rules_v1",
         "external_actions_executed": 0,
         "approval_required_before_real_execution": True,
         "agent_goal": specification.goal,
         "success_criteria": specification.success_criteria,
+        "notice": "Este planificador usa reglas locales; todavía no utiliza un modelo de IA.",
     }
     execution = AgentExecutionRecord(
         agent_specification_id=specification.id,
