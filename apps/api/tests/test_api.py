@@ -304,3 +304,42 @@ def test_dry_run_can_combine_multiple_task_types(client):
     assert "classify_documents" in action_ids
     assert all(action["will_execute"] is False for action in response.json()["planned_actions"])
 
+def test_dry_run_marks_required_tool_as_not_authorized(client):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": "Clasificar los documentos recibidos."},
+    )
+    assert response.status_code == 201
+    action = next(
+        item for item in response.json()["planned_actions"]
+        if item["id"] == "classify_documents"
+    )
+    assert action["required_tool"] == "documents.read"
+    assert action["tool_authorized"] is False
+    assert action["execution_status"] == "tool_not_authorized"
+    assert action["will_execute"] is False
+
+
+def test_dry_run_distinguishes_authorized_tool_from_live_integration(client):
+    payload = valid_payload()
+    payload["tools"] = ["documents.read"]
+    created = client.post("/api/v1/agent-specifications", json=payload).json()
+
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": "Clasificar los documentos recibidos."},
+    )
+    assert response.status_code == 201
+    action = next(
+        item for item in response.json()["planned_actions"]
+        if item["id"] == "classify_documents"
+    )
+    assert action["tool_authorized"] is True
+    assert action["execution_status"] == "authorized_but_not_implemented"
+    assert action["will_execute"] is False
+    assert response.json()["result"]["external_actions_executed"] == 0
+
