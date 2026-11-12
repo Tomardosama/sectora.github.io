@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from .ai_service import generate_agent_draft
 from .database import Base, engine, get_db
 from .models import AgentSpecification
-from .orm_models import AgentSpecificationRecord
+from .orm_models import AgentExecutionRecord, AgentSpecificationRecord
 
 Base.metadata.create_all(bind=engine)
 
@@ -28,6 +28,10 @@ app.add_middleware(
 
 class IntakeRequest(BaseModel):
     business_need: str = Field(min_length=15, max_length=3000)
+
+
+class DryRunRequest(BaseModel):
+    input_text: str = Field(min_length=1, max_length=5000)
 
 
 def suggest_agent_name(text: str) -> str:
@@ -201,6 +205,94 @@ def duplicate_agent_specification(
     db.commit()
     db.refresh(duplicate)
     return serialize_record(duplicate)
+
+
+def serialize_execution(record: AgentExecutionRecord):
+    return {
+        "id": record.id,
+        "agent_specification_id": record.agent_specification_id,
+        "status": record.status,
+        "input_text": record.input_text,
+        "planned_actions": record.planned_actions,
+        "result": record.result,
+        "created_at": record.created_at.isoformat(),
+    }
+
+
+@app.post("/api/v1/agent-specifications/{specification_id}/dry-runs", status_code=201)
+def create_agent_dry_run(
+    specification_id: int,
+    request: DryRunRequest,
+    db: Session = Depends(get_db),
+):
+    specification = db.get(AgentSpecificationRecord, specification_id)
+    if specification is None:
+        raise HTTPException(status_code=404, detail="Agent specification not found.")
+
+    planned_actions = [
+        {
+            "id": "analyze_input",
+            "type": "analysis",
+            "description": (
+                "Analizar la información recibida y contrastarla con el objetivo "
+                "y los criterios de éxito del agente."
+            ),
+            "requires_approval": False,
+            "will_execute": False,
+        },
+        {
+            "id": "prepare_proposal",
+            "type": "proposal",
+            "description": (
+                "Preparar una propuesta de resultado. Cualquier acción externa "
+                "requerirá una autorización explícita en una etapa posterior."
+            ),
+            "requires_approval": True,
+            "will_execute": False,
+        },
+    ]
+    result = {
+        "summary": "Simulación completada. No se ejecutó ninguna acción externa.",
+        "external_actions_executed": 0,
+        "approval_required_before_real_execution": True,
+        "agent_goal": specification.goal,
+        "success_criteria": specification.success_criteria,
+    }
+    execution = AgentExecutionRecord(
+        agent_specification_id=specification.id,
+        status="simulated",
+        input_text=request.input_text,
+        planned_actions=planned_actions,
+        result=result,
+    )
+    db.add(execution)
+    db.commit()
+    db.refresh(execution)
+    return serialize_execution(execution)
+
+
+@app.get("/api/v1/agent-specifications/{specification_id}/executions")
+def list_agent_executions(
+    specification_id: int, db: Session = Depends(get_db)
+):
+    specification = db.get(AgentSpecificationRecord, specification_id)
+    if specification is None:
+        raise HTTPException(status_code=404, detail="Agent specification not found.")
+    records = (
+        db.query(AgentExecutionRecord)
+        .filter(AgentExecutionRecord.agent_specification_id == specification_id)
+        .order_by(AgentExecutionRecord.id.desc())
+        .all()
+    )
+    return {"items": [serialize_execution(record) for record in records]}
+
+
+@app.get("/api/v1/executions/{execution_id}")
+def get_agent_execution(execution_id: int, db: Session = Depends(get_db)):
+    record = db.get(AgentExecutionRecord, execution_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Agent execution not found.")
+    return serialize_execution(record)
 
 
 @app.get("/api/v1/agent-specifications/{specification_id}")
