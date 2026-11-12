@@ -190,3 +190,53 @@ def test_get_missing_agent_specification_returns_404(client):
     response = client.get("/api/v1/agent-specifications/99999")
     assert response.status_code == 404
     assert response.json()["detail"] == "Agent specification not found."
+
+
+def test_dry_run_creates_simulation_without_external_actions(client):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+
+    response = client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": "Clasificar las facturas recibidas esta semana."},
+    )
+    assert response.status_code == 201
+    execution = response.json()
+    assert execution["agent_specification_id"] == created["id"]
+    assert execution["status"] == "simulated"
+    assert execution["planned_actions"]
+    assert all(action["will_execute"] is False for action in execution["planned_actions"])
+    assert execution["result"]["external_actions_executed"] == 0
+    assert execution["result"]["approval_required_before_real_execution"] is True
+
+
+def test_list_agent_executions(client):
+    created = client.post(
+        "/api/v1/agent-specifications", json=valid_payload()
+    ).json()
+    client.post(
+        f"/api/v1/agent-specifications/{created['id']}/dry-runs",
+        json={"input_text": "Revisar los documentos recibidos."},
+    )
+
+    response = client.get(
+        f"/api/v1/agent-specifications/{created['id']}/executions"
+    )
+    assert response.status_code == 200
+    assert len(response.json()["items"]) == 1
+    assert response.json()["items"][0]["status"] == "simulated"
+
+
+def test_dry_run_validates_input_and_agent_existence(client):
+    short_input = client.post(
+        "/api/v1/agent-specifications/99999/dry-runs",
+        json={"input_text": ""},
+    )
+    assert short_input.status_code == 422
+
+    missing_agent = client.post(
+        "/api/v1/agent-specifications/99999/dry-runs",
+        json={"input_text": "Procesar los documentos pendientes."},
+    )
+    assert missing_agent.status_code == 404
