@@ -11,6 +11,7 @@
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
 <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap' rel='stylesheet'>
 <link rel='stylesheet' href='css/styles.css'>
+<link rel='stylesheet' href='css/extras.css'>
 </head>
 <body>
 
@@ -22,7 +23,8 @@
       <a href='#servicios'>Servicios</a>
       <a href='#proceso'>Cómo funciona</a>
       <a href='#formatos'>Formatos</a>
-      <a href='#contacto' class='btn btn-coral btn-sm'>Hablemos</a>
+      <a href='#agenda'>Agenda</a>
+      <a href='https://wa.me/59891093747' class='btn btn-coral btn-sm' data-wa='Hola Sectora, quiero conversar sobre contenido con IA para mi empresa.'>Hablemos</a>
     </nav>
   </div>
 </header>
@@ -38,14 +40,18 @@
       <h1 class='reveal'>Contenido que <span class='grad'>convence a compradores</span>, a la velocidad de la IA</h1>
       <p class='lead reveal'>Sectora crea artículos, videos cortos, carruseles y newsletters con la voz de tu marca, listos para atraer y nutrir a tus clientes B2B.</p>
       <div class='cta-row reveal'>
-        <a class='btn btn-coral' href='#contacto'>Solicita una demo</a>
+        <a class='btn btn-coral' href='https://wa.me/59891093747' data-wa='Hola Sectora, quiero solicitar una demo. Me interesa saber cómo pueden ayudar a mi empresa con contenido B2B.'>Solicita una demo</a>
         <a class='btn btn-ghost' href='#servicios'>Ver servicios</a>
       </div>
     </div>
     <div class='hero-visual reveal'>
       <div class='panel' data-tilt>
         <div class='panel-top'><i></i><i></i><i></i><span>Nuevo contenido</span></div>
-        <div class='chips'><b class='on'>Artículo</b><b>Video</b><b>Carrusel</b></div>
+        <div class='chips' role='group' aria-label='Formato de contenido'>
+          <b class='on' role='button' tabindex='0' aria-pressed='true'>Artículo</b>
+          <b role='button' tabindex='0' aria-pressed='false'>Video</b>
+          <b role='button' tabindex='0' aria-pressed='false'>Carrusel</b>
+        </div>
         <div class='line w90'></div>
         <div class='line w75'></div>
         <div class='line w60'></div>
@@ -53,7 +59,7 @@
           <span class='dot'></span>
           <div><strong>Voz de marca</strong><small>Tono experto, cercano y claro</small></div>
         </div>
-        <button class='btn btn-coral btn-sm' type='button'>Generar contenido</button>
+        <button class='btn btn-coral btn-sm' type='button' data-wa-format>Generar contenido</button>
       </div>
     </div>
   </div>
@@ -131,7 +137,10 @@
   <div class='container cta-inner reveal'>
     <h2>¿Listo para escalar tu contenido?</h2>
     <p>Cuéntanos sobre tu empresa y preparamos una propuesta a tu medida.</p>
-    <a class='btn btn-coral' href='#contacto'>Hablemos</a>
+    <div class='cta-row'>
+      <a class='btn btn-coral' href='https://wa.me/59891093747' data-wa='Hola Sectora, me gustaría recibir una propuesta de contenido a la medida de mi empresa.'>Hablemos por WhatsApp</a>
+      <a class='btn btn-ghost' href='#agenda'>Agendar una llamada</a>
+    </div>
   </div>
 </section>
 
@@ -140,16 +149,28 @@
     <div class='section-head reveal'>
       <span class='eyebrow'>Contacto</span>
       <h2>Empecemos a crear</h2>
-      <p>Déjanos tus datos y te escribimos pronto.</p>
+      <p>Completa el formulario y se abrirá WhatsApp con tu mensaje listo para enviar.</p>
     </div>
     <form class='form reveal' id='contact-form' novalidate>
       <label>Nombre<input type='text' name='nombre' required autocomplete='name'></label>
       <label>Email de trabajo<input type='email' name='email' required autocomplete='email'></label>
       <label>Empresa<input type='text' name='empresa' autocomplete='organization'></label>
       <label>¿Qué necesitas?<textarea name='mensaje' rows='4' required></textarea></label>
-      <button class='btn btn-coral' type='submit'>Enviar mensaje</button>
+      <button class='btn btn-coral' type='submit'>Enviar por WhatsApp</button>
       <p class='form-msg' role='status' aria-live='polite'></p>
     </form>
+  </div>
+  <div class='container booking reveal' id='agenda'>
+    <div class='booking-head'>
+      <span class='eyebrow'>Agenda</span>
+      <h2>O reserva una llamada cuando te convenga</h2>
+      <p>Elige un horario disponible y recibe la invitación en tu calendario.</p>
+    </div>
+    <div class='booking-frame' hidden></div>
+    <div class='booking-fallback'>
+      <p>Escríbenos y coordinamos el mejor horario para una llamada.</p>
+      <a class='btn btn-coral' href='https://wa.me/59891093747' data-wa='Hola Sectora, quiero agendar una llamada. ¿Qué horarios tienen disponibles?'>Agendar por WhatsApp</a>
+    </div>
   </div>
 </section>
 </main>
@@ -158,10 +179,17 @@
   <div class='container foot'>
     <a href='#top' class='brand'><span class='brand-mark'></span>Sectora</a>
     <p>Contenido con IA para empresas B2B.</p>
+    <p>WhatsApp: <a class='wa-link' href='https://wa.me/59891093747' data-wa='Hola Sectora, quiero más información sobre sus servicios.'>+598 91 093 747</a></p>
     <small>© <span id='year'>2026</span> Sectora. Todos los derechos reservados.</small>
   </div>
 </footer>
 
+<a class='wa-float' href='https://wa.me/59891093747' data-wa='Hola Sectora, tengo una consulta sobre sus servicios.' aria-label='Escribir por WhatsApp'>
+  <svg viewBox='0 0 24 24' width='22' height='22' fill='currentColor' aria-hidden='true'><path fill-rule='evenodd' d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z'/><path d='M16.6 14.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.2-.4.2-.4.7-1.300.1-.1 0-.3 0-.4l-.7-1.700c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.900s.8 2.200.9 2.300c.1.200 1.600 2.500 4 3.500 1.500.6 2 .7 2.800.6.400-.1 1.400-.6 1.600-1.100.2-.6.2-1 .1-1.100-.1-.1-.2-.2-.5-.3z'/></svg>
+  <span>WhatsApp</span>
+</a>
+
+<script src='js/config.js' defer></script>
 <script src='js/main.js' defer></script>
 </body>
 </html>

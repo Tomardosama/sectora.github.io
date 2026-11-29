@@ -1,0 +1,28 @@
+.chips b{cursor:pointer;user-select:none;transition:background .25s,color .25s,transform .2s}
+.chips b:hover{transform:translateY(-2px);background:rgba(247,247,245,.16)}
+.chips b.on:hover{background:var(--teal)}
+
+/* Botón flotante de WhatsApp */
+.wa-float{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:60;display:inline-flex;align-items:center;gap:.6rem;padding:.8rem 1.15rem;border-radius:999px;background:var(--teal);color:#fff;font-weight:700;box-shadow:0 14px 34px -10px rgba(18,26,47,.6);transition:transform .25s,background .25s}
+.wa-float:hover{transform:translateY(-4px) scale(1.03);background:#1f9189}
+.wa-float::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(27,127,121,.55);animation:pulse-teal 2.4s infinite;pointer-events:none}
+@keyframes pulse-teal{70%{box-shadow:0 0 0 18px rgba(27,127,121,0)}100%{box-shadow:0 0 0 0 rgba(27,127,121,0)}}
+@media (max-width:560px){.wa-float span{display:none}.wa-float{padding:.95rem}}
+
+/* CTA */
+.cta-band .cta-row{justify-content:center;margin-top:0}
+
+/* Agendamiento */
+.booking{margin-top:clamp(48px,7vw,88px)}
+.booking-head{max-width:40rem;margin-bottom:1.6rem}
+.booking-head p{font-size:1.1rem;opacity:.8}
+.booking-frame,.booking-fallback{background:#fff;border:1px solid rgba(24,24,27,.08);border-radius:var(--radius);box-shadow:0 30px 60px -40px rgba(18,26,47,.5);overflow:hidden}
+.booking-frame[hidden],.booking-fallback[hidden]{display:none}
+.booking-frame iframe{display:block;width:100%;height:740px;border:0}
+.booking-fallback{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.2rem;padding:1.8rem 2rem}
+.booking-fallback p{margin:0;font-weight:500}
+
+/* Pie */
+.foot a.wa-link{color:var(--teal-2);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){.wa-float::after{animation:none}}
