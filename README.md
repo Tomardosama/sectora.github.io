@@ -1,24 +1,26 @@
 # Sectora
-Content creation with AI b2b
-# Mi primer agente inteligente
 
-## Objetivo
-Desarrollar un agente de inteligencia artificial
-capaz de automatizar tareas y asistir a usuarios.
+Contenido con IA para empresas B2B.
 
-## Funciones futuras
-- Comprender instrucciones.
-- Consultar información.
-- Utilizar herramientas externas.
-- Automatizar procesos.
-- Interactuar con APIs.
+Sitio web estático en HTML5, CSS3 y JavaScript sin dependencias.
 
-## Tecnologías
-- Python
-- GitHub
-- Inteligencia Artificial
-- APIs
-- n8n
+## Estructura
 
-## Estado
-Proyecto en desarrollo.
+- `index.html`: página principal
+- `css/styles.css`: estilos, paleta y animaciones
+- `js/main.js`: efectos (scroll, menú, foco de luz, inclinación, formulario)
+
+## Paleta
+
+| Rol | Color | Hex |
+| --- | --- | --- |
+| Dominante | Azul medianoche | `#121A2F` |
+| Secundario | Teal | `#1B7F79` |
+| Acento | Coral | `#FF5A4E` |
+| Neutro claro | Blanco hueso | `#F7F7F5` |
+| Neutro oscuro | Carbón | `#18181B` |
+
+## Pendiente
+
+- El formulario de contacto es de demostración: falta conectarlo a un servicio de envío.
+- Reemplazar los textos provisionales por el contenido real de la marca.
