@@ -1,35 +1,36 @@
 # Sectora
 
-Contenido con IA para empresas B2B.
+Sitio web estático de Sectora: contenido B2B creado con inteligencia artificial, estrategia editorial y revisión humana.
 
-Sitio web estático en HTML5, CSS3 y JavaScript sin dependencias.
+## Stack
+- HTML5
+- CSS3
+- JavaScript vanilla
+- Sin frameworks ni dependencias de build
 
 ## Estructura
-
-- `index.html`: página principal
-- `css/styles.css`: estilos, paleta y animaciones
-- `css/extras.css`: botón flotante de WhatsApp y bloque de agenda
-- `js/config.js`: número de WhatsApp y enlace de agendamiento
-- `js/main.js`: efectos, botones de WhatsApp, formulario y agenda
+- `index.html`: landing page y contenido comercial.
+- `css/styles.css`: hoja base adaptada de Spectral by HTML5 UP.
+- `css/extras.css`: ajustes visuales y componentes propios de Sectora.
+- `css/fontawesome-all.min.css`: iconografía Font Awesome utilizada por la plantilla.
+- `css/images/`: recursos SVG de navegación de la plantilla.
+- `js/config.js`: configuración de WhatsApp y agenda.
+- `js/main.js`: menú, navegación, formulario, enlaces de WhatsApp y agenda.
 
 ## Configuración
+Editar `js/config.js`:
 
-En `js/config.js`:
+- `whatsapp`: número con código de país, sin signo + ni espacios.
+- `bookingUrl`: URL HTTPS de Calendly o de la herramienta de agenda. Si queda vacía, se mantiene el botón para coordinar por WhatsApp.
 
-- `whatsapp`: número con código de país, sin `+` ni espacios.
-- `bookingUrl`: enlace de tu página de reservas de Calendly o Google Calendar. Si está vacío, el bloque de agenda ofrece agendar por WhatsApp.
+## Diseño y atribución
+La estructura visual y la hoja base utilizan **Spectral**, de HTML5 UP, adaptado para Sectora.
+- Autor: AJ (HTML5 UP)
+- Plantilla: https://html5up.net/spectral
+- Licencia: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+- Texto de licencia: `LICENSE-HTML5UP.txt`
 
-## Paleta
+Las adaptaciones específicas de Sectora se encuentran en `css/extras.css`.
 
-| Rol | Color | Hex |
-| --- | --- | --- |
-| Dominante | Azul medianoche | `#121A2F` |
-| Secundario | Teal | `#1B7F79` |
-| Acento | Coral | `#FF5A4E` |
-| Neutro claro | Blanco hueso | `#F7F7F5` |
-| Neutro oscuro | Carbón | `#18181B` |
-
-## Pendiente
-
-- Pegar el enlace de agendamiento en `bookingUrl`.
-- Reemplazar los textos provisionales por el contenido real de la marca.
+## Publicación
+El repositorio está preparado para GitHub Pages. No requiere instalación de paquetes ni proceso de compilación.
