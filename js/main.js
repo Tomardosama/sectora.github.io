@@ -1,170 +1,135 @@
 (function () {
   'use strict';
 
-  var cfg = window.SECTORA_CONFIG || {};
-  var PHONE = String(cfg.whatsapp || '59891093747').replace(/[^0-9]/g, '');
-  var root = document.documentElement;
-  root.classList.add('js');
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* WhatsApp: construye el enlace con el mensaje autogenerado */
-  function waUrl(text) {
-    return 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text);
-  }
-  function openWa(text) {
-    var w = window.open(waUrl(text), '_blank');
-    if (w) { w.opener = null; } else { window.location.href = waUrl(text); }
-  }
-  document.querySelectorAll('[data-wa]').forEach(function (el) {
-    el.setAttribute('href', waUrl(el.getAttribute('data-wa')));
-    el.setAttribute('target', '_blank');
-    el.setAttribute('rel', 'noopener');
-  });
-
-  /* Cabecera con efecto cristal al hacer scroll */
-  var header = document.querySelector('.site-header');
-  function onScroll() {
-    header.classList.toggle('scrolled', window.scrollY > 24);
-  }
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  /* Menú móvil */
-  var toggle = document.querySelector('.nav-toggle');
+  var config = window.SECTORA_CONFIG || {};
+  var phone = String(config.whatsapp || '59891093747').replace(/[^0-9]/g, '');
+  var menuToggle = document.querySelector('.menuToggle');
   var menu = document.getElementById('menu');
-  toggle.addEventListener('click', function () {
-    var open = menu.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-  menu.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') {
-      menu.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-    }
-  });
+  var header = document.getElementById('header');
 
-  /* Escalonado y aparición al hacer scroll */
-  document.querySelectorAll('.stagger').forEach(function (group) {
-    group.querySelectorAll('.reveal').forEach(function (el, i) {
-      el.style.setProperty('--d', (i * 0.08) + 's');
-    });
-  });
-  var items = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    items.forEach(function (el) { io.observe(el); });
-  } else {
-    items.forEach(function (el) { el.classList.add('in'); });
+  function whatsappUrl(message) {
+    return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message || 'Hola Sectora, quiero más información.');
   }
 
-  /* Foco de luz que sigue al cursor en las tarjetas */
-  document.querySelectorAll('.card').forEach(function (card) {
-    card.addEventListener('mousemove', function (e) {
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
+  document.querySelectorAll('[data-wa]').forEach(function (link) {
+    link.href = whatsappUrl(link.getAttribute('data-wa'));
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
   });
 
-  /* Inclinación 3D suave del panel del hero */
-  var panel = document.querySelector('[data-tilt]');
-  if (panel && !reduceMotion) {
-    var wrap = panel.parentElement;
-    wrap.addEventListener('mousemove', function (e) {
-      var r = wrap.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - 0.5;
-      var y = (e.clientY - r.top) / r.height - 0.5;
-      panel.style.transform = 'rotateY(' + (x * 10) + 'deg) rotateX(' + (-y * 10) + 'deg)';
+  function closeMenu() {
+    document.body.classList.remove('is-menu-visible');
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function openMenu() {
+    document.body.classList.add('is-menu-visible');
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'true');
+  }
+
+  if (menu && menuToggle) {
+    document.body.appendChild(menu);
+    var close = document.createElement('a');
+    close.href = '#menu';
+    close.className = 'close';
+    close.setAttribute('aria-label', 'Cerrar menú');
+    menu.appendChild(close);
+
+    menuToggle.addEventListener('click', function (event) {
+      event.preventDefault();
+      if (document.body.classList.contains('is-menu-visible')) closeMenu();
+      else openMenu();
     });
-    wrap.addEventListener('mouseleave', function () {
-      panel.style.transform = '';
+
+    menu.addEventListener('click', function (event) {
+      if (event.target.closest('a') && !event.target.classList.contains('close')) closeMenu();
+    });
+
+    close.addEventListener('click', function (event) {
+      event.preventDefault();
+      closeMenu();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMenu();
     });
   }
 
-  /* Panel del hero: elegir formato y generar mensaje de WhatsApp */
-  var chips = document.querySelectorAll('.chips b');
-  function selectChip(chip) {
-    chips.forEach(function (c) {
-      var on = c === chip;
-      c.classList.toggle('on', on);
-      c.setAttribute('aria-pressed', String(on));
-    });
-  }
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () { selectChip(chip); });
-    chip.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        selectChip(chip);
-      }
+  document.querySelectorAll('a.scrolly[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      event.preventDefault();
+      closeMenu();
+      target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   });
-  var generate = document.querySelector('[data-wa-format]');
-  if (generate) {
-    generate.addEventListener('click', function () {
-      var active = document.querySelector('.chips b.on');
-      var format = active ? active.textContent.trim().toLowerCase() : 'contenido';
-      openWa('Hola Sectora, me interesa crear contenido en formato ' + format + ' para mi empresa. ¿Podemos hablar?');
-    });
-  }
 
-  /* Formulario: abre WhatsApp con los datos ya escritos */
+  function updateHeader() {
+    if (!header) return;
+    header.classList.toggle('alt', window.scrollY < 80);
+  }
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
   var form = document.getElementById('contact-form');
-  var msg = form.querySelector('.form-msg');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var ok = form.checkValidity();
-    msg.classList.toggle('error', !ok);
-    if (!ok) {
-      msg.textContent = 'Completa tu nombre, un email válido y tu mensaje.';
-      return;
-    }
-    var f = form.elements;
-    var nombre = f.nombre.value.trim();
-    var empresa = f.empresa.value.trim();
-    var text = 'Hola Sectora, soy ' + nombre + (empresa ? ' de ' + empresa : '') + '.\n\n' +
-      f.mensaje.value.trim() + '\n\nMi email: ' + f.email.value.trim();
-    msg.textContent = 'Abriendo WhatsApp con tu mensaje listo para enviar...';
-    openWa(text);
-    form.reset();
-  });
-
-  /* Agendamiento: incrusta Calendly o Google Calendar si hay enlace configurado */
-  var booking = document.getElementById('agenda');
-  if (booking) {
-    var frameBox = booking.querySelector('.booking-frame');
-    var fallback = booking.querySelector('.booking-fallback');
-    var bookingUrl = String(cfg.bookingUrl || '').trim();
-    if (bookingUrl) {
-      try {
-        var u = new URL(bookingUrl);
-        if (u.hostname.indexOf('calendly.com') !== -1) {
-          u.searchParams.set('embed_domain', window.location.hostname || 'localhost');
-          u.searchParams.set('embed_type', 'Inline');
-          u.searchParams.set('hide_gdpr_banner', '1');
-          u.searchParams.set('primary_color', '1B7F79');
+  var formMessage = document.getElementById('form-message');
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        if (formMessage) {
+          formMessage.textContent = 'Revisa tu nombre, email y mensaje antes de continuar.';
+          formMessage.classList.add('error');
         }
+        form.reportValidity();
+        return;
+      }
+
+      var fields = form.elements;
+      var name = fields.nombre.value.trim();
+      var company = fields.empresa.value.trim();
+      var message = 'Hola Sectora, soy ' + name + (company ? ' de ' + company : '') + '.\n\n' +
+        fields.mensaje.value.trim() + '\n\nMi email: ' + fields.email.value.trim();
+
+      if (formMessage) {
+        formMessage.textContent = 'Abriendo WhatsApp con tu mensaje preparado...';
+        formMessage.classList.remove('error');
+      }
+      window.open(whatsappUrl(message), '_blank', 'noopener,noreferrer');
+      form.reset();
+    });
+  }
+
+  var bookingUrl = String(config.bookingUrl || '').trim();
+  var booking = document.getElementById('agenda');
+  if (booking && bookingUrl) {
+    try {
+      var parsed = new URL(bookingUrl);
+      if (parsed.protocol === 'https:') {
+        var frameBox = booking.querySelector('.booking-frame');
+        var fallback = booking.querySelector('.booking-fallback');
         var frame = document.createElement('iframe');
-        frame.src = u.toString();
+        frame.src = parsed.toString();
         frame.title = 'Agenda una llamada con Sectora';
         frame.loading = 'lazy';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
         frameBox.appendChild(frame);
         frameBox.hidden = false;
-        fallback.hidden = true;
-      } catch (err) {
-        /* URL inválida: se mantiene la opción por WhatsApp */
+        if (fallback) fallback.hidden = true;
       }
+    } catch (error) {
+      // Si el enlace no es válido, se conserva la alternativa por WhatsApp.
     }
   }
 
-  /* Año del pie */
   var year = document.getElementById('year');
-  if (year) { year.textContent = new Date().getFullYear(); }
+  if (year) year.textContent = new Date().getFullYear();
+
+  window.addEventListener('load', function () {
+    window.setTimeout(function () {
+      document.body.classList.remove('is-preload');
+    }, 120);
+  });
 })();
