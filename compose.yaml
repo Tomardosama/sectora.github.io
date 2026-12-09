@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite:////var/lib/inmopilot/inmopilot.db
+      CORS_ORIGINS: http://localhost:3000
+      REVIEW_ACTION_TOKEN: ${REVIEW_ACTION_TOKEN:-}
+    volumes:
+      - inmopilot_data:/var/lib/inmopilot
+    restart: unless-stopped
+
+volumes:
+  inmopilot_data:
