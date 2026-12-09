@@ -42,7 +42,9 @@ const readLocal = (): Draft[] => {
 
 export default function Home() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
-  const [summary, setSummary] = useState<DashboardSummary | null>(null);\n  const [searchTerm, setSearchTerm] = useState("");\n  const [statusFilter, setStatusFilter] = useState("all");
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [api, setApi] = useState<"loading" | "online" | "offline" | "demo">("loading");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
