@@ -19,7 +19,7 @@ type CampaignForm = {
   primary_text: string; headline: string;
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/$/, "") || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
+const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
 const STORAGE_KEY = "inmopilot.drafts.v1";
 const ONBOARDING_KEY = "inmopilot.onboarding.done";
 const areas = ["El Poblado", "Envigado", "Sabaneta", "Itagüí", "La Estrella", "San Antonio de Prado"];
