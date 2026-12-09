@@ -12,13 +12,12 @@ services:
       REVIEW_ACTION_TOKEN: ${REVIEW_ACTION_TOKEN:-}
     volumes:
       - inmopilot_data:/var/lib/inmopilot
-    restart: unless-stopped
-
-volumes:
-  inmopilot_data:
-
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
       interval: 30s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
+
+volumes:
+  inmopilot_data:
