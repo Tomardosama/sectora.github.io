@@ -7,3 +7,5 @@
 
 .draft-tools{display:grid;grid-template-columns:minmax(0,1fr) 145px;gap:8px;margin:0 0 12px}.draft-tools input,.draft-tools select{min-width:0;width:100%;border:1px solid #e3e9e2;border-radius:7px;padding:9px 10px;background:#fbfcfa;color:#415247;font:10px 'DM Sans';outline:none}.draft-tools input:focus,.draft-tools select:focus{border-color:#83a88b;box-shadow:0 0 0 3px #edf4ed}.filter-empty{font-size:10px;color:#87938a;padding:12px 0;margin:0}
 @media(max-width:420px){.draft-tools{grid-template-columns:1fr}.draft-tools select{width:100%}}
+
+.status-pill.changes{background:#f8eee7;color:#9a6846}
