@@ -58,8 +58,14 @@ export default function Home() {
     headline: "Conoce tu próximo hogar",
   });
 
-  const pending = useMemo(() => drafts.filter(d => d.status === "pending_review").length, [drafts]);
-  const totalBudget = useMemo(() => drafts.reduce((sum, d) => sum + (d.budget_cop || 0), 0), [drafts]);
+  const pending = summary?.pending_review ?? drafts.filter(d => d.status === "pending_review").length;
+  const totalBudget = summary?.planned_budget_cop ?? drafts.reduce((sum, d) => sum + (d.budget_cop || 0), 0);
+  const totalCampaigns = summary?.total_campaigns ?? drafts.length;
+  const visibleDrafts = useMemo(() => drafts.filter(draft => {
+    const matchesSearch = (draft.name + " " + draft.zones.join(" ")).toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === "all" || draft.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  }), [drafts, searchTerm, statusFilter]);
 
   function persistLocal(items: Draft[]) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -68,13 +74,16 @@ export default function Home() {
   async function load() {
     if (!API) { setDrafts(readLocal()); setSummary(null); setApi("demo"); return; }
     try {
-      const [health, response] = await Promise.all([fetch(API + "/health"), fetch(API + "/api/campaigns")]);
-      if (!health.ok || !response.ok) throw new Error("API unavailable");
+      const [health, response, summaryResponse] = await Promise.all([fetch(API + "/health"), fetch(API + "/api/campaigns"), fetch(API + "/api/dashboard/summary")]);
+      if (!health.ok || !response.ok || !summaryResponse.ok) throw new Error("API unavailable");
       const data = await response.json() as Draft[];
+      const totals = await summaryResponse.json() as DashboardSummary;
       setDrafts(data);
+      setSummary(totals);
       setApi("online");
     } catch {
       setDrafts(readLocal());
+      setSummary(null);
       setApi("offline");
     }
   }
