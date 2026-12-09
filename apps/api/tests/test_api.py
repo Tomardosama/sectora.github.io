@@ -107,3 +107,33 @@ def test_budget_validation(client):
     payload = data()
     payload["budget_cop"] = 0
     assert client.post("/api/campaigns/drafts", json=payload).status_code == 422
+
+
+def test_review_approval_requires_valid_secret_and_never_publishes(client, monkeypatch):
+    from app.main import settings
+
+    monkeypatch.setattr(settings, "review_action_token", "test-review-secret")
+    draft = client.post("/api/campaigns/drafts", json=data()).json()
+    client.post(f"/api/campaigns/{draft['id']}/request-review")
+    response = client.post(
+        f"/api/campaigns/{draft['id']}/review",
+        json={"decision": "approve", "note": "Datos verificados"},
+        headers={"X-Review-Token": "test-review-secret"},
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "approved"
+    assert response.json()["published"] is False
+
+
+def test_review_rejects_wrong_secret(client, monkeypatch):
+    from app.main import settings
+
+    monkeypatch.setattr(settings, "review_action_token", "correct-secret")
+    draft = client.post("/api/campaigns/drafts", json=data()).json()
+    client.post(f"/api/campaigns/{draft['id']}/request-review")
+    response = client.post(
+        f"/api/campaigns/{draft['id']}/review",
+        json={"decision": "approve"},
+        headers={"X-Review-Token": "wrong-secret"},
+    )
+    assert response.status_code == 401
