@@ -1,16 +1,38 @@
-# Roadmap
+# Roadmap de InmoPilot
 
-## MVP
-- Brief de campaña en español, zonas, COP y WhatsApp.
-- Validación de servidor, persistencia SQLite, panel y pruebas.
-- Meta desconectado de forma explícita; no existe publicación.
+## Etapa 1 — Base funcional
+- [x] Interfaz InmoPilot y onboarding opcional.
+- [x] API FastAPI y persistencia SQLAlchemy/SQLite.
+- [x] CRUD controlado de borradores.
+- [x] Estados de revisión separados de publicación.
+- [x] Historial de actividad por campaña.
+- [x] Resumen de campañas y presupuesto desde la base.
+- [x] Dockerfile y volumen local persistente.
+- [ ] Verificar CI del último commit y build completo.
 
-## Siguiente fase
-- Autenticación, roles creador/aprobador/admin y auditoría.
-- Biblioteca de propiedades, fotos y claims verificados.
-- Generación asistida de variantes de copy y creatividades.
-- Meta OAuth y lectura de cuentas, campañas e insights.
-- Módulo de publicación separado con doble confirmación y registro.
+## Etapa 2 — Identidad y seguridad (bloqueante para piloto externo)
+- [ ] Login y recuperación de cuenta.
+- [ ] Organizaciones y membresías.
+- [ ] Roles owner/admin/editor/reviewer.
+- [ ] Aislamiento de registros por organización en cada consulta.
+- [ ] Sesiones seguras, CSRF si aplica, rate limiting y registro de accesos.
+- [ ] Tests de autorización y aislamiento.
 
-## Escala
-- PostgreSQL y multi-tenant, seguimiento de leads con consentimiento, atribución a visitas/ofertas y optimización por calidad de lead.
+## Etapa 3 — Operación comercial
+- [ ] Gestión de leads y etapas del embudo.
+- [ ] Registro de conversaciones, calificación y visitas.
+- [ ] Reportes de inversión, CPL y calidad comercial.
+- [ ] Importación/exportación y backups.
+
+## Etapa 4 — Integraciones
+- [ ] Meta en modo lectura con permisos mínimos.
+- [ ] Validación de políticas y categoría especial de vivienda.
+- [ ] Flujo de aprobación con identidad del responsable.
+- [ ] Publicación con confirmación humana y trazabilidad.
+- [ ] WhatsApp y CRM.
+
+## Etapa 5 — Escala
+- [ ] Migración Alembic.
+- [ ] PostgreSQL administrado.
+- [ ] Colas para tareas lentas y webhooks.
+- [ ] Observabilidad, alertas y recuperación ante fallos.
