@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .database import Base, engine, get_db
-from .models import CampaignActivity, CampaignDraft, utc_now
+from .models import CampaignActivity, CampaignDraft
 from .schemas import (
     CampaignActivityRead,
     CampaignDraftCreate,
@@ -183,7 +183,7 @@ def update_draft(campaign_id: int, payload: CampaignDraftUpdate, db: Session = D
     row = get_campaign_or_404(db, campaign_id)
     if row.status not in ("draft", "changes_requested"):
         raise HTTPException(status_code=409, detail="Solo se pueden editar borradores o campañas devueltas.")
-    changes = payload.model_dump(exclude_unset=True)
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     if not changes:
         raise HTTPException(status_code=422, detail="No se recibieron cambios.")
     if "zones" in changes and changes["zones"] is not None:
