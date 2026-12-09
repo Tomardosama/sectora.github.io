@@ -8,3 +8,8 @@ __pycache__/
 !.env.example
 *.sqlite3
 .DS_Store
+
+# Local databases and runtime data
+*.db
+data/
+apps/api/data/
