@@ -19,7 +19,7 @@ type CampaignForm = {
   primary_text: string; headline: string;
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/$/, "") || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
 const STORAGE_KEY = "inmopilot.drafts.v1";
 const ONBOARDING_KEY = "inmopilot.onboarding.done";
 const areas = ["El Poblado", "Envigado", "Sabaneta", "Itagüí", "La Estrella", "San Antonio de Prado"];
@@ -41,7 +41,7 @@ const readLocal = (): Draft[] => {
 
 export default function Home() {
   const [drafts, setDrafts] = useState<Draft[]>([]);
-  const [api, setApi] = useState<"loading" | "online" | "offline">("loading");
+  const [api, setApi] = useState<"loading" | "online" | "offline" | "demo">("loading");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -62,6 +62,7 @@ export default function Home() {
     setDrafts(items);
   }
   async function load() {
+    if (!API) { setDrafts(readLocal()); setApi("demo"); return; }
     try {
       const [health, response] = await Promise.all([fetch(API + "/health"), fetch(API + "/api/campaigns")]);
       if (!health.ok || !response.ok) throw new Error("API unavailable");
@@ -103,7 +104,7 @@ export default function Home() {
         const items = readLocal();
         const draft: Draft = { ...payload, id: Date.now(), status: "draft" };
         persistLocal([draft, ...items]);
-        setNotice("Borrador guardado en este navegador. Conecta el servidor para compartirlo con tu equipo.");
+        setNotice(api === "demo" ? "Borrador guardado en este navegador. Configura NEXT_PUBLIC_API_URL para conectar un backend compartido." : "Borrador guardado en este navegador. Conecta el servidor para compartirlo con tu equipo.");
       }
       setF(current => ({ ...current, name: "Campaña inmobiliaria de la semana", property_context: "" }));
     } catch (error) {
@@ -141,7 +142,7 @@ export default function Home() {
       </aside>
 
       <section className="main-area" id="inicio">
-        <header className="topbar"><div className="breadcrumbs">ESPACIO DE TRABAJO <span>/</span> RESUMEN</div><div className="top-actions"><span className={"connection " + (api === "online" ? "connected" : "")}><i />{api === "loading" ? "Conectando…" : api === "online" ? "Servidor conectado" : "Modo vista previa"}</span><button className="icon-button" aria-label="Abrir guía de inicio" onClick={() => { setStep(0); setOnboardingOpen(true); }}>?</button><span className="top-avatar">IR</span></div></header>
+        <header className="topbar"><div className="breadcrumbs">ESPACIO DE TRABAJO <span>/</span> RESUMEN</div><div className="top-actions"><span className={"connection " + (api === "online" ? "connected" : "")}><i />{api === "loading" ? "Conectando…" : api === "online" ? "Servidor conectado" : api === "demo" ? "Demostración local" : "API no disponible"}</span><button className="icon-button" aria-label="Actualizar campañas" title="Actualizar campañas" onClick={() => void load()}>↻</button><button className="icon-button" aria-label="Abrir guía de inicio" onClick={() => { setStep(0); setOnboardingOpen(true); }}>?</button><span className="top-avatar">IR</span></div></header>
         <section className="welcome"><div><span className="eyebrow">MARTES · TU CENTRO DE CRECIMIENTO</span><h1>Las buenas campañas<br /><em>empiezan con claridad.</em></h1><p>Planifica con intención. Revisa con criterio. Convierte consultas en oportunidades.</p></div><div className="welcome-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core">i<span>+</span></div><div className="art-dot dot-one" /><div className="art-dot dot-two" /><div className="art-dot dot-three" /></div></section>
 
         <section className="stats-grid" aria-label="Resumen de actividad">
