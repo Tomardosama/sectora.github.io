@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 type Draft = {
@@ -41,7 +41,8 @@ const readLocal = (): Draft[] => {
 };
 
 export default function Home() {
-  const [drafts, setDrafts] = useState<Draft[]>([]);\n  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [api, setApi] = useState<"loading" | "online" | "offline" | "demo">("loading");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
