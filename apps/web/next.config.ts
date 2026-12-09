@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  ...(isGitHubPages ? { basePath: "/AutoMarketing", assetPrefix: "/AutoMarketing/" } : {}),
+  ...(isGitHubPages ? { basePath: "/AutoMarketing" } : {}),
 };
 
 export default nextConfig;
