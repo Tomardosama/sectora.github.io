@@ -13,6 +13,7 @@ type Draft = {
   campaign_type?: string;
   created_at?: string;
 };
+type DashboardSummary = { total_campaigns: number; draft_campaigns: number; pending_review: number; approved_campaigns: number; changes_requested: number; planned_budget_cop: number };
 type CampaignForm = {
   name: string; campaign_type: string; budget_cop: string; duration_days: string;
   whatsapp_number: string; zones: string[]; property_context: string;
@@ -40,7 +41,7 @@ const readLocal = (): Draft[] => {
 };
 
 export default function Home() {
-  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [drafts, setDrafts] = useState<Draft[]>([]);\n  const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [api, setApi] = useState<"loading" | "online" | "offline" | "demo">("loading");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -62,7 +63,7 @@ export default function Home() {
     setDrafts(items);
   }
   async function load() {
-    if (!API) { setDrafts(readLocal()); setApi("demo"); return; }
+    if (!API) { setDrafts(readLocal()); setSummary(null); setApi("demo"); return; }
     try {
       const [health, response] = await Promise.all([fetch(API + "/health"), fetch(API + "/api/campaigns")]);
       if (!health.ok || !response.ok) throw new Error("API unavailable");
@@ -146,7 +147,7 @@ export default function Home() {
         <section className="welcome"><div><span className="eyebrow">MARTES · TU CENTRO DE CRECIMIENTO</span><h1>Las buenas campañas<br /><em>empiezan con claridad.</em></h1><p>Planifica con intención. Revisa con criterio. Convierte consultas en oportunidades.</p></div><div className="welcome-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="art-core">i<span>+</span></div><div className="art-dot dot-one" /><div className="art-dot dot-two" /><div className="art-dot dot-three" /></div></section>
 
         <section className="stats-grid" aria-label="Resumen de actividad">
-          <article className="stat-card"><span className="stat-icon green">↗</span><div><small>CAMPAÑAS CREADAS</small><strong>{drafts.length.toString().padStart(2, "0")}</strong><span>En tu espacio de trabajo</span></div><b className="stat-decoration">01</b></article>
+          <article className="stat-card"><span className="stat-icon green">↗</span><div><small>CAMPAÑAS CREADAS</small><strong>{totalCampaigns.toString().padStart(2, "0")}</strong><span>En tu espacio de trabajo</span></div><b className="stat-decoration">01</b></article>
           <article className="stat-card"><span className="stat-icon sand">◷</span><div><small>PENDIENTES DE REVISIÓN</small><strong>{pending.toString().padStart(2, "0")}</strong><span>Esperan una mirada del equipo</span></div><b className="stat-decoration">02</b></article>
           <article className="stat-card"><span className="stat-icon lilac">$</span><div><small>PRESUPUESTO PLANIFICADO</small><strong>{money(totalBudget)}</strong><span>Suma de borradores registrados</span></div><b className="stat-decoration">03</b></article>
         </section>
