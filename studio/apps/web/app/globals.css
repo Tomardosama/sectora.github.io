@@ -49,3 +49,9 @@ button.draft-info:hover strong{color:#1c684c}
 .auth-form .eyebrow{color:#568267}
 .notice-error{background:#fbefec;border-color:#f1d6cf;color:#9a4b3a}
 @media (max-width:640px){.draft-detail{margin-left:0}.auth-form{padding:4px 3px}.auth-form h2{font-size:22px}}
+/* v0.4 · recuperación de contraseña */
+.link-chip{border:1px solid #e0e7e0;border-radius:20px;background:#fff;color:#4d6b58;font-size:8px;font-weight:700;padding:4px 7px;cursor:pointer;white-space:nowrap}
+.link-chip:hover{border-color:#9cbba5;color:#1c684c}
+.reset-url{display:block;font-size:9px;line-height:1.5;word-break:break-all;background:#fff;border:1px solid #dcebdd;border-radius:6px;padding:7px 8px;color:#2f4a39;user-select:all}
+.password-toggle{justify-self:start;padding:4px 0}
+.auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}

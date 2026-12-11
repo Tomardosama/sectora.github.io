@@ -2,21 +2,28 @@
 
 Cada pedido autenticado resuelve un AuthContext: usuario, organización activa y rol.
 Toda consulta de datos debe filtrar por context.organization.id.
+
+La sesión viaja en una cookie HttpOnly (el JavaScript de la página no puede leerla).
+Los pedidos que cambian datos deben traer además X-CSRF-Token, que solo conoce la página propia.
 """
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+import hmac
+
+from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .config import settings
 from .database import get_db
 from .models import AuthSession, Membership, Organization, User
-from .security import hash_token
+from .security import csrf_for, hash_token
 
 ROLES = ("owner", "admin", "editor", "reviewer")
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 EDIT_ROLES = frozenset({"owner", "admin", "editor"})
 REVIEW_ROLES = frozenset({"owner", "admin", "reviewer"})
 MANAGE_ROLES = frozenset({"owner", "admin"})
@@ -28,6 +35,7 @@ class AuthContext:
     organization: Organization
     role: str
     session: AuthSession
+    csrf_token: str
 
     @property
     def actor(self) -> str:
@@ -48,15 +56,17 @@ def _unauthorized(message: str = "Inicia sesión para continuar.") -> HTTPExcept
 
 
 def get_auth_context(
+    request: Request,
     db: Session = Depends(get_db),
-    authorization: Annotated[str | None, Header()] = None,
     organization_header: Annotated[str | None, Header(alias="X-Organization-Id")] = None,
+    csrf_header: Annotated[str | None, Header(alias="X-CSRF-Token")] = None,
 ) -> AuthContext:
-    if not authorization or not authorization.lower().startswith("bearer "):
-        raise _unauthorized()
-    token = authorization[7:].strip()
+    token = request.cookies.get(settings.cookie_name, "")
     if not token:
         raise _unauthorized()
+    csrf_token = csrf_for(token)
+    if request.method not in SAFE_METHODS and (csrf_header is None or not hmac.compare_digest(csrf_header, csrf_token)):
+        raise HTTPException(status_code=403, detail="Falta la verificación de seguridad (CSRF). Recarga la página.")
 
     session_row = db.scalar(select(AuthSession).where(AuthSession.token_hash == hash_token(token)))
     if session_row is None or session_row.revoked or _as_aware(session_row.expires_at) <= datetime.now(timezone.utc):
@@ -78,7 +88,9 @@ def get_auth_context(
         raise HTTPException(status_code=403, detail="No perteneces a esa organización.")
 
     organization = db.get(Organization, membership.organization_id)
-    return AuthContext(user=user, organization=organization, role=membership.role, session=session_row)
+    return AuthContext(
+        user=user, organization=organization, role=membership.role, session=session_row, csrf_token=csrf_token
+    )
 
 
 def require_roles(allowed: frozenset[str], action: str):

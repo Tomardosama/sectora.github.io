@@ -17,6 +17,34 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+  studio-api-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sectora
+          POSTGRES_PASSWORD: sectora
+          POSTGRES_DB: sectora_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sectora"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: studio/apps/api
+    env:
+      TEST_DATABASE_URL: postgresql://sectora:sectora@localhost:5432/sectora_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
   studio-web:
     runs-on: ubuntu-latest
     defaults:
@@ -41,3 +69,25 @@ jobs:
           python-version: "3.12"
       - run: pip install -r apps/api/requirements-dev.txt
       - run: python -m pytest -q
+  docker-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Studio image (API + web)
+        run: docker build -t sectora-studio -f studio/apps/api/Dockerfile studio
+      - name: Build engine image
+        run: docker build -t sectora-engine engine
+      - name: Validate production compose
+        working-directory: deploy
+        env:
+          SECTORA_DOMAIN: studio.example.com
+          POSTGRES_PASSWORD: ci-only
+          ENGINE_API_KEY: ci-only
+        run: docker compose -f compose.yaml config --quiet
+      - name: Smoke test Studio image
+        run: |
+          docker run -d --name studio -p 8000:8000 -e DATABASE_URL=sqlite:////var/lib/inmopilot/ci.db sectora-studio
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/health && break; sleep 1; done
+          curl -fs http://localhost:8000/health
+          curl -fs http://localhost:8000/ | grep -q "Sectora Studio"
+          docker logs studio | tail -5

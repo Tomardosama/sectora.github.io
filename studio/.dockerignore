@@ -1,0 +1,14 @@
+# Nunca enviar datos privados ni dependencias locales al build de Docker.
+**/data/
+**/*.db
+**/*.sqlite*
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/node_modules/
+**/.next/
+**/out/
+**/*.tsbuildinfo

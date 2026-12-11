@@ -6,7 +6,16 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
 
-url = make_url(settings.database_url)
+def normalize_database_url(raw: str) -> str:
+    """Los proveedores suelen entregar postgres:// o postgresql://; SQLAlchemy necesita el driver psycopg."""
+    for prefix in ("postgres://", "postgresql://"):
+        if raw.startswith(prefix):
+            return "postgresql+psycopg://" + raw[len(prefix):]
+    return raw
+
+
+DATABASE_URL = normalize_database_url(settings.database_url)
+url = make_url(DATABASE_URL)
 connect_args = {}
 if url.get_backend_name() == "sqlite":
     connect_args = {"check_same_thread": False, "timeout": 30}
@@ -17,7 +26,7 @@ if url.get_backend_name() == "sqlite":
         database_path.parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
-    settings.database_url,
+    DATABASE_URL,
     connect_args=connect_args,
     pool_pre_ping=True,
     future=True,

@@ -69,6 +69,6 @@ python -m pytest -q
 
 ## Importante
 
-El proyecto es un MVP técnico. Ya incluye login, organizaciones, roles y aislamiento de datos entre inmobiliarias. Antes de abrirlo a clientes externos faltan cookies `HttpOnly` con CSRF, recuperación de contraseña y PostgreSQL; ver [ROADMAP.md](ROADMAP.md).
+Studio ya incluye login con cookie `HttpOnly` + CSRF, organizaciones, roles, aislamiento de datos entre inmobiliarias, recuperación de contraseña y soporte de PostgreSQL. Para ponerlo en un servidor con HTTPS, ver [`deploy/README.md`](../../deploy/README.md).
 
 La primera persona que se registra crea la organización dueña. Para generar borradores con agentes, levanta también el engine en el puerto 8001 (ver el README de la raíz).
