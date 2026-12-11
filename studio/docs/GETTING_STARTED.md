@@ -69,4 +69,6 @@ python -m pytest -q
 
 ## Importante
 
-El proyecto es un MVP técnico. Todavía no incluye login ni aislamiento de datos entre inmobiliarias. No publiques el backend en internet ni cargues datos reales de clientes antes de implementar autenticación, autorización y controles de privacidad.
+El proyecto es un MVP técnico. Ya incluye login, organizaciones, roles y aislamiento de datos entre inmobiliarias. Antes de abrirlo a clientes externos faltan cookies `HttpOnly` con CSRF, recuperación de contraseña y PostgreSQL; ver [ROADMAP.md](ROADMAP.md).
+
+La primera persona que se registra crea la organización dueña. Para generar borradores con agentes, levanta también el engine en el puerto 8001 (ver el README de la raíz).

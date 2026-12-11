@@ -8,15 +8,23 @@
 - [x] Historial de actividad por campaña.
 - [x] Resumen de campañas y presupuesto desde la base.
 - [x] Dockerfile y volumen local persistente.
-- [ ] Verificar CI del último commit y build completo.
+- [x] Verificar CI del último commit y build completo.
 
 ## Etapa 2 — Identidad y seguridad (bloqueante para piloto externo)
-- [ ] Login y recuperación de cuenta.
-- [ ] Organizaciones y membresías.
-- [ ] Roles owner/admin/editor/reviewer.
-- [ ] Aislamiento de registros por organización en cada consulta.
-- [ ] Sesiones seguras, CSRF si aplica, rate limiting y registro de accesos.
-- [ ] Tests de autorización y aislamiento.
+- [x] Login con sesiones que vencen y se revocan al salir.
+- [ ] Recuperación de cuenta por correo.
+- [x] Organizaciones y membresías.
+- [x] Roles owner/admin/editor/reviewer.
+- [x] Aislamiento de registros por organización en cada consulta.
+- [x] Rate limiting de login y registro de accesos.
+- [ ] Cookies HttpOnly + CSRF antes de abrir a clientes externos.
+- [x] Tests de autorización y aislamiento.
+
+## Etapa 2b — Agentes de contenido (engine)
+- [x] Ficha de propiedad, guion de video de 30 s y respuesta a consultas.
+- [x] Studio genera borradores con agentes; siempre pasan por revisión humana.
+- [x] Los agentes no inventan datos: marcan lo que falta y frases riesgosas en avisos de vivienda.
+- [ ] Medir uso por organización (base para cobrar por plan).
 
 ## Etapa 3 — Operación comercial
 - [ ] Gestión de leads y etapas del embudo.
