@@ -1,318 +1,256 @@
-<!DOCTYPE html>
+<!DOCTYPE HTML>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sectora · Marketing que no duerme</title>
-<meta name="description" content="Contenido y marketing con IA para inmobiliarias: fichas de propiedades, videos cortos y atención de consultas, revisados por una persona.">
-<meta property="og:title" content="Sectora · Marketing que no duerme"><meta property="og:description" content="Contenido y marketing con IA para inmobiliarias, revisado por una persona."><meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%230F3B34' stroke-width='6' fill='none'%3E%3Cpath d='M96.5 71.5A74.75 74.75 0 0 0 28.5 3.5M22 78L32.1 20.9M22 78L63 37M22 78L79.1 67.9'/%3E%3C/g%3E%3Cg fill='%230F3B34'%3E%3Ccircle cx='32.1' cy='20.9' r='10'/%3E%3Ccircle cx='63' cy='37' r='10'/%3E%3Ccircle cx='79.1' cy='67.9' r='10'/%3E%3C/g%3E%3Ccircle cx='22' cy='78' r='10' fill='%23F2A900'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<style>
-:root{--bg:#EDF1EE;--surf:#FFFFFF;--ink:#10231F;--mut:#4C5F59;--pine:#0F3B34;--on-pine:#F2F6F3;--sun:#F2A900;--line:#C9D4CE;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1613;--surf:#14231E;--ink:#E6EEE9;--mut:#9FB3AA;--pine:#1C4F45;--on-pine:#F2F6F3;--line:#2A3F38}}
-:root[data-theme="dark"]{--bg:#0D1613;--surf:#14231E;--ink:#E6EEE9;--mut:#9FB3AA;--pine:#1C4F45;--on-pine:#F2F6F3;--line:#2A3F38}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 "DM Sans",system-ui,sans-serif}
-h1,h2,h3{font-family:Poppins,"DM Sans",system-ui,sans-serif;line-height:1.14;margin:0;letter-spacing:-.02em}
-a{color:inherit}
-.w{max-width:1080px;margin:0 auto;padding:0 1.25rem}
-section{padding:4.5rem 0}
-h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;max-width:22ch}
-.lead{color:var(--mut);max-width:60ch;margin:1rem 0 0}
-header .w{display:flex;justify-content:space-between;align-items:center;padding-top:1.1rem;padding-bottom:1.1rem;gap:1rem}
-.brand{font:800 1.4rem Poppins,sans-serif;text-decoration:none;letter-spacing:-.03em}
-.brand{display:flex;align-items:center;gap:.6rem}.mk{width:2.5rem;height:2.5rem;flex:none;color:var(--ink)}
-nav{display:flex;gap:1.4rem;align-items:center;font-size:.95rem}
-nav a{text-decoration:none;color:var(--mut)}
-nav a:hover{color:var(--ink)}
-.btn{display:inline-block;background:var(--sun);color:#1B1300;font-weight:700;padding:.85rem 1.4rem;border-radius:.5rem;text-decoration:none;border:0;cursor:pointer;font-size:1rem}
-.btn:hover{filter:brightness(1.06)}
-.btn.sm{padding:.55rem 1rem;font-size:.92rem}
-.btn.alt{background:transparent;color:var(--on-pine);box-shadow:inset 0 0 0 2px var(--on-pine)}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-.hero{padding-top:3rem;position:relative;overflow:hidden}.hero .w{position:relative}.bgc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-h1{font-size:clamp(2.5rem,7.2vw,4.8rem);font-weight:800;max-width:12ch}
-.hero .lead{font-size:1.2rem}
-.cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;align-items:center}
-.cta small{color:var(--mut)}
-.lab{margin-top:3.5rem;background:var(--pine);color:var(--on-pine);border-radius:1.1rem;overflow:hidden;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr)}
-.tabs{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.14)}
-.tabs button{background:none;border:0;color:inherit;text-align:left;padding:1rem 1.2rem;font:500 1rem "DM Sans",sans-serif;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.1);opacity:.72}
-.tabs button[aria-selected="true"]{opacity:1;background:rgba(255,255,255,.1);box-shadow:inset 4px 0 0 var(--sun);font-weight:700}
-.panel{padding:1.6rem 1.8rem}
-.panel h3{font-size:1.5rem}
-.panel ul{list-style:none;padding:0;margin:1rem 0 0}
-.panel li{padding:.7rem 0;border-top:1px solid rgba(255,255,255,.14)}
-.panel li b{display:block}
-.panel li span{opacity:.82;font-size:.96rem}
-.sample{margin-top:1.2rem;padding:1rem 1.1rem;background:rgba(0,0,0,.25);border-left:4px solid var(--sun);font-size:.97rem}
-.sample em{display:block;font-style:normal;opacity:.7;font-size:.85rem;margin-bottom:.3rem}
-.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3rem;margin-top:2.5rem}
-.why div{padding:1.4rem 0;border-top:2px solid var(--ink)}
-.why h3{font-size:1.3rem;margin-bottom:.4rem}
-.why p{margin:0;color:var(--mut)}
-.tw{overflow-x:auto;margin-top:2.5rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surf)}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:.98rem}
-th,td{padding:.9rem 1rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-tbody th{font-weight:500;color:var(--mut);width:34%}
-thead th{vertical-align:bottom;font-weight:400}
-thead .n{font:800 1.3rem Poppins,sans-serif;display:block}
-thead .p{font:800 2rem Poppins,sans-serif;display:block;margin-top:.3rem}
-thead .p small{font:400 .9rem "DM Sans",sans-serif;color:var(--mut)}
-th.hl,td.hl{background:color-mix(in srgb,var(--sun) 16%,transparent)}
-tr:last-child th,tr:last-child td{border-bottom:0}
-.note{color:var(--mut);font-size:.92rem;margin-top:1rem;max-width:70ch}
-ol.steps{list-style:none;counter-reset:s;padding:0;margin:2.5rem 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem}
-ol.steps li{counter-increment:s;padding-top:1rem;border-top:2px solid var(--ink)}
-ol.steps li::before{content:counter(s) ".";font:800 1.6rem Poppins,sans-serif;color:var(--sun);display:block}
-ol.steps h3{font-size:1.15rem;margin:.2rem 0 .4rem}
-ol.steps p{margin:0;color:var(--mut);font-size:.97rem}
-details{border-top:1px solid var(--line);padding:1rem 0;max-width:760px}
-details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:700;font-size:1.08rem}
-details p{color:var(--mut);margin:.6rem 0 0}
-.end{position:relative;overflow:hidden;background:var(--pine);color:var(--on-pine);border-radius:1.1rem;padding:3rem 2rem;margin-bottom:3rem}
-.end h2{max-width:18ch}.end>*:not(canvas){position:relative}
-.end p{max-width:56ch;opacity:.88}
-footer{padding:0 0 2rem;color:var(--mut);font-size:.9rem}
-@media (max-width:760px){
-nav a.l{display:none}
-.lab{grid-template-columns:1fr}
-.tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid rgba(255,255,255,.14)}
-.tabs button{white-space:nowrap;border-bottom:0}
-.tabs button[aria-selected="true"]{box-shadow:inset 0 -4px 0 var(--sun)}
-.why{grid-template-columns:1fr}
-ol.steps{grid-template-columns:1fr 1fr}
-section{padding:3.2rem 0}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{padding-top:2.6rem}
-#mp{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:.7rem;height:calc(2.6rem + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) .8rem 0;background:#0F3B34;color:#F2F6F3;font:500 .85rem "DM Sans",system-ui,sans-serif}
-#mp button{background:none;border:0;color:inherit;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
-#mp button:hover{background:rgba(255,255,255,.16)}
-#mp .mi{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#mp input{width:min(120px,28vw);accent-color:#F2A900;margin:0}
-.mpw{position:relative}
-.mpt{position:absolute;top:calc(100% + .45rem);left:50%;transform:translateX(-50%);white-space:nowrap;background:#10231F;color:#F2F6F3;border:1px solid rgba(255,255,255,.25);padding:.4rem .7rem;border-radius:.45rem;opacity:0;pointer-events:none;transition:opacity .15s;font-size:.8rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
-.mpw:hover .mpt,.mpw:focus-within .mpt{opacity:1}
-#mp.pl .mpl::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#F2A900;margin-right:.45rem;animation:mpd 1.2s ease-in-out infinite}
-@keyframes mpd{50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){#mp.pl .mpl::before{animation:none}}
-@media (max-width:520px){.mpl{display:none}}
-
-
-#mo{position:fixed;inset:0;z-index:29;display:none;cursor:pointer;transition:opacity .35s}
-#mo.on{display:block}#mo.out{opacity:0;pointer-events:none}
-#mo .mb{position:absolute;inset:0;background:rgba(6,14,12,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(ellipse 230px 70px at 50% calc(1.3rem + env(safe-area-inset-top,0px)),transparent 0,transparent 60%,#000 100%);mask-image:radial-gradient(ellipse 230px 70px at 50% calc(1.3rem + env(safe-area-inset-top,0px)),transparent 0,transparent 60%,#000 100%)}
-#mo .ml{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 380px 150px at 50% calc(1.3rem + env(safe-area-inset-top,0px)),rgba(242,169,0,.38),transparent 70%)}
-#mo .mm{position:absolute;top:calc(3.7rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(400px,90vw);text-align:center;color:#F2F6F3;background:rgba(15,59,52,.95);border:1px solid rgba(242,169,0,.65);box-shadow:0 0 44px rgba(242,169,0,.28);border-radius:.9rem;padding:1rem 1.2rem 1.1rem;display:grid;gap:.45rem;font:500 .95rem/1.45 "DM Sans",system-ui,sans-serif}
-#mo .mm i{font-style:normal;font-size:1.4rem;color:#F2A900;line-height:1}
-#mo .mm b{font:700 1.05rem Poppins,"DM Sans",sans-serif}
-#mo .mm button{justify-self:center;margin-top:.3rem;background:#F2A900;color:#1B1300;border:0;border-radius:.5rem;padding:.5rem 1rem;font:700 .92rem "DM Sans",sans-serif;cursor:pointer}
-#mp.hl{box-shadow:0 8px 36px 4px rgba(242,169,0,.55);animation:mph 1.8s ease-in-out infinite}
-@keyframes mph{50%{box-shadow:0 8px 52px 10px rgba(242,169,0,.8)}}
-#mp.hl #mpb{outline:2px solid #F2A900;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){#mp.hl{animation:none}}
-
-.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.wa{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:.5rem;background:#25D366;color:#06301A;font:700 .95rem "DM Sans",sans-serif;padding:.75rem 1.05rem;border-radius:2rem;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-.wa svg{width:1.3rem;height:1.3rem}
-.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem;margin-top:2.5rem}
-.ex article{background:var(--surf);border:1px solid var(--line);border-radius:.8rem;padding:1.3rem;border-top:4px solid var(--sun)}
-.ex h3{font-size:1.1rem}.ex small{color:var(--mut);display:block;margin:.2rem 0 .8rem}
-.ex p,.ex li{font-size:.96rem;margin:.4rem 0}.ex .q{border-left:3px solid var(--sun);padding-left:.8rem}
-.ex ol{padding-left:1.1rem;margin:0}.ex .a{color:var(--mut)}
-.pilot{display:grid;grid-template-columns:1fr auto auto;gap:1.5rem;align-items:center;margin-top:2.5rem;padding:1.6rem;background:var(--pine);color:var(--on-pine);border-radius:1rem}
-.pilot h3{font-size:1.3rem}.pilot p{margin:.4rem 0 0;opacity:.9;max-width:52ch}
-.pilot .pp{font:800 2rem Poppins,sans-serif;text-align:center}.pilot .pp small{display:block;font:400 .85rem "DM Sans",sans-serif;opacity:.8}
-.gar{margin-top:1.2rem;padding:1rem 1.2rem;border:2px dashed var(--sun);border-radius:.8rem}
-@media (max-width:760px){.ex{grid-template-columns:1fr}.pilot{grid-template-columns:1fr}.wa span{display:none}.wa{padding:.8rem}}
-</style>
+  <title>Sectora | Contenido B2B con IA</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sectora combina estrategia editorial, inteligencia artificial y criterio humano para crear contenido B2B que construye autoridad y genera oportunidades.">
+  <meta name="theme-color" content="#2e3842">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/extras.css">
+  <noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
 </head>
-<body>
-<div id="mp" role="region" aria-label="Música de fondo"><span class="mpl">Jazz de fondo</span><div class="mpw"><button id="mpb" type="button" aria-label="Reproducir música" aria-keyshortcuts="M"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"></svg></button><span class="mpt" role="tooltip">Presiona la tecla M para silenciar o activar el sonido</span></div><input id="mpv" type="range" min="0" max="100" value="40" aria-label="Volumen"><button id="mpm" type="button" aria-label="Silenciar" aria-pressed="false"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"></svg></button></div><div id="mo" role="dialog" aria-modal="true" aria-label="Aviso de música de fondo"><div class="mb"></div><div class="ml"></div><div class="mm"><i aria-hidden="true">↑</i><b>Hay jazz sonando de fondo</b><span>Puedes desactivarla aquí arriba, con el botón de pausa. Haz clic en cualquier lugar para continuar.</span><button type="button" id="mok">Entendido</button></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 100 100"><g stroke="currentColor" stroke-width="5.5" fill="none"><path d="M96.5 71.5A74.75 74.75 0 0 0 28.5 3.5"/><path d="M22 78L32.1 20.9M22 78L63 37M22 78L79.1 67.9"/></g><g fill="currentColor"><circle cx="32.1" cy="20.9" r="10"/><circle cx="63" cy="37" r="10"/><circle cx="79.1" cy="67.9" r="10"/></g><circle cx="22" cy="78" r="10" fill="#F2A900"/></symbol></svg>
-<header><div class="w">
-<a class="brand" href="#" aria-label="Sectora, inicio"><svg class="mk" aria-hidden="true"><use href="#logo"/></svg>Sectora</a>
-<nav><a class="l" href="#agentes">Servicio</a><a class="l" href="#ejemplos">Ejemplos</a><a class="l" href="#precios">Precios</a><a class="l" href="#faq">Preguntas</a><a class="l" href="crm.html">Entrar al CRM</a><a class="btn sm" href="https://wa.me/59891093747?text=Hola%2C%20quiero%20un%20diagn%C3%B3stico%20gratis%20de%20Sectora%20para%20mi%20inmobiliaria." target="_blank" rel="noopener">Diagnóstico gratis</a></nav>
-</div></header>
+<body class="landing is-preload">
+  <div id="page-wrapper">
+    <header id="header" class="alt">
+      <h1><a href="#banner">Sectora</a></h1>
+      <nav id="nav" aria-label="Navegación principal">
+        <ul>
+          <li class="special">
+            <a href="#menu" class="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span>Menú</span></a>
+            <div id="menu">
+              <ul>
+                <li><a href="#banner">Inicio</a></li>
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#proceso">Cómo trabajamos</a></li>
+                <li><a href="#formatos">Formatos</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+                <li><a href="https://wa.me/59891093747" data-wa="Hola Sectora, quiero conversar sobre contenido B2B para mi empresa.">Hablemos</a></li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </nav>
+    </header>
 
-<main>
-<section class="hero"><canvas class="bgc" id="bg" aria-hidden="true"></canvas><div class="w">
-<h1>Marketing que no duerme.</h1>
-<p class="lead">Creamos el contenido de tu inmobiliaria (fichas, videos cortos y publicaciones) y atendemos a tus interesados. Un equipo de agentes de IA hace el trabajo pesado y una persona lo revisa antes de que salga.</p>
-<div class="cta"><a class="btn" href="https://wa.me/59891093747?text=Hola%2C%20quiero%20un%20diagn%C3%B3stico%20gratis%20de%20Sectora%20para%20mi%20inmobiliaria." target="_blank" rel="noopener">Quiero un diagnóstico gratis</a><a class="btn g" href="#ejemplos">Ver ejemplos</a><small>Sin contrato el primer mes.</small></div>
-<div class="lab" id="agentes">
-<div class="tabs" role="tablist" aria-label="Elige un servicio" id="tabs"></div>
-<div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
-</div>
-</div></section>
+    <section id="banner">
+      <div class="inner">
+        <h2>Sectora</h2>
+        <p>Contenido B2B con inteligencia artificial<br>
+          estrategia, velocidad y criterio humano</p>
+        <ul class="actions special">
+          <li><a href="#contacto" class="button primary scrolly">Solicitar una demo</a></li>
+          <li><a href="#servicios" class="button scrolly">Conocer servicios</a></li>
+        </ul>
+      </div>
+      <a href="#servicios" class="more scrolly">Descubrir Sectora</a>
+    </section>
 
-<section id="ejemplos"><div class="w">
-<h2>Así se ve lo que entregamos.</h2>
-<p class="lead">Son muestras ilustrativas con datos ficticios. En tu diagnóstico gratis preparamos una con una de tus propiedades.</p>
-<div class="ex">
-<article><h3>Ficha de propiedad</h3><small>Ejemplo ilustrativo</small><p class="q">Apartamento luminoso de 2 dormitorios, con balcón, cocina integrada y placares en ambos cuartos. Cerca del transporte y de comercios. Ideal para vivir o invertir. Agenda tu visita esta semana.</p></article>
-<article><h3>Guion de video de 30 segundos</h3><small>Ejemplo ilustrativo</small><ol><li><b>0–5 s:</b> “¿Buscas tu primer hogar sin gastar de más?”</li><li><b>5–25 s:</b> recorrido por la sala, la cocina y el balcón.</li><li><b>25–30 s:</b> “Escríbenos y coordinamos tu visita”.</li></ol></article>
-<article><h3>Respuesta a una consulta</h3><small>Ejemplo ilustrativo</small><p class="q">“¿Sigue disponible? ¿Aceptan mascotas?”</p><p class="a">Hola, sí, sigue disponible y se aceptan mascotas pequeñas. ¿Te gustaría visitarlo el jueves o el sábado?</p></article>
-</div>
-</div></section>
+    <section id="servicios" class="wrapper style1 special">
+      <div class="inner">
+        <header class="major">
+          <span class="eyebrow">Qué hacemos</span>
+          <h2>Todo el contenido que tu marca B2B necesita</h2>
+          <p>Un sistema de contenido coherente para que tu empresa gane autoridad, llegue a las personas correctas y mantenga activa su conversación comercial.</p>
+        </header>
+        <ul class="icons major service-icons" aria-label="Servicios de Sectora">
+          <li><span class="icon solid fa-pen-nib major style1"><span class="label">Artículos</span></span></li>
+          <li><span class="icon solid fa-video major style2"><span class="label">Video</span></span></li>
+          <li><span class="icon solid fa-layer-group major style3"><span class="label">Carruseles</span></span></li>
+        </ul>
+        <ul class="features">
+          <li class="icon solid fa-file-alt">
+            <h3>Artículos y blogs</h3>
+            <p>Contenido de liderazgo de opinión y SEO, escrito con la voz y el conocimiento de tu marca.</p>
+          </li>
+          <li class="icon solid fa-film">
+            <h3>Video corto</h3>
+            <p>Ideas, guiones, ganchos y estructuras para Reels, Shorts y videos de producto.</p>
+          </li>
+          <li class="icon solid fa-images">
+            <h3>Carruseles</h3>
+            <p>Narrativas visuales para LinkedIn e Instagram que convierten ideas complejas en mensajes claros.</p>
+          </li>
+          <li class="icon solid fa-envelope">
+            <h3>Newsletters y email</h3>
+            <p>Boletines y secuencias de nutrición que mantienen el vínculo con tus prospectos y clientes.</p>
+          </li>
+          <li class="icon solid fa-book-open">
+            <h3>Casos de éxito y whitepapers</h3>
+            <p>Contenido de profundidad que aporta evidencia y confianza a procesos de compra B2B.</p>
+          </li>
+          <li class="icon solid fa-bullseye">
+            <h3>Voz y estrategia de marca</h3>
+            <p>Guías de tono, pilares temáticos y calendarios editoriales para comunicar con consistencia.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-<section id="diferencia"><div class="w">
-<h2>Por qué no es una agencia más.</h2>
-<p class="lead">Las agencias tradicionales venden horas de personas. Nosotros combinamos agentes de IA con revisión humana para darte más contenido por tu inversión.</p>
-<div class="why">
-<div><h3>Hecho para inmobiliarias</h3><p>Empezamos por tu rubro: sabemos qué preguntan los interesados, cómo se describe una propiedad y qué formatos funcionan en las redes.</p></div>
-<div><h3>Una persona revisa todo</h3><p>Nada se publica sin revisión. La IA da velocidad; el criterio y la responsabilidad son humanos.</p></div>
-<div><h3>Más contenido, mejor precio</h3><p>Los agentes producen en minutos lo que a una persona le toma horas, y eso se refleja en el precio.</p></div>
-<div><h3>Precios claros</h3><p>Planes fijos en dólares, sin letra chica. Puedes cancelar cuando quieras después del primer mes.</p></div>
-</div>
-</div></section>
+    <section id="proceso" class="wrapper alt style2">
+      <header class="major process-heading">
+        <h2>De la idea a la publicación</h2>
+        <p>Un proceso simple, con dirección estratégica y producción ágil.</p>
+      </header>
 
-<section id="precios"><div class="w">
-<h2>Empieza con un piloto, crece cuando quieras.</h2>
-<p class="lead">Primero ves cómo trabajamos, sin compromiso mensual. Después eliges el plan que se ajuste a tu inmobiliaria.</p>
-<div class="pilot"><div><h3>Piloto de 14 días</h3><p>Preparamos el contenido de una propiedad destacada: ficha, video corto y publicaciones para tus redes.</p></div><div class="pp">USD 290<small>pago único</small></div><a class="btn" href="https://wa.me/59891093747?text=Hola%2C%20me%20interesa%20el%20piloto%20de%2014%20d%C3%ADas%20de%20Sectora." target="_blank" rel="noopener">Quiero el piloto</a></div>
-<div class="tw"><table>
-<thead><tr><th></th>
-<th><span class="n">Esencial</span><span class="p">USD 99 <small>/mes</small></span></th>
-<th class="hl"><span class="n">Crecimiento</span><span class="p">USD 199 <small>/mes</small></span></th>
-<th><span class="n">Escala</span><span class="p">USD 349 <small>/mes</small></span></th></tr></thead>
-<tbody>
-<tr><th scope="row">Propiedades destacadas al mes</th><td>2</td><td class="hl">4</td><td>8</td></tr>
-<tr><th scope="row">Publicaciones (imagen y texto)</th><td>12</td><td class="hl">24</td><td>48</td></tr>
-<tr><th scope="row">Videos cortos</th><td>2</td><td class="hl">6</td><td>12</td></tr>
-<tr><th scope="row">Respuestas a consultas</th><td>—</td><td class="hl">Horario comercial</td><td>Ampliado y con seguimiento</td></tr>
-<tr><th scope="row">Reporte de resultados</th><td>Mensual</td><td class="hl">Quincenal</td><td>Semanal</td></tr>
-<tr><th scope="row">Revisión humana</th><td>Incluida</td><td class="hl">Incluida</td><td>Incluida</td></tr>
-</tbody></table></div>
-<p class="gar"><b>Garantía:</b> si el primer mes no te convence, no pagas el segundo.</p>
-<p class="note">Precios en dólares estadounidenses; consulta por pago en tu moneda local. La publicidad paga (lo que se invierte en anuncios) no está incluida.</p>
-</div></section>
+      <section class="spotlight">
+        <div class="image visual visual-discovery" aria-hidden="true">
+          <div class="visual-card"><span class="visual-kicker">01 / Diagnóstico</span><strong>Entendemos tu negocio</strong><div class="visual-lines"><i></i><i></i><i></i></div><span class="visual-tag">Audiencia · Oferta · Voz</span></div>
+        </div>
+        <div class="content">
+          <h2>Primero, conocemos tu marca</h2>
+          <p>Analizamos tu propuesta de valor, tus clientes, tus diferenciales y la forma en que tu equipo comunica. La IA necesita contexto para producir contenido que realmente represente a tu empresa.</p>
+        </div>
+      </section>
 
-<section><div class="w">
-<h2>De cero a publicar en dos semanas.</h2>
-<ol class="steps">
-<li><h3>Diagnóstico</h3><p>Revisamos tu inmobiliaria, tu competencia y tus redes. Es gratis.</p></li>
-<li><h3>Piloto</h3><p>Preparamos el contenido de una propiedad para que veas el resultado.</p></li>
-<li><h3>Aprobación</h3><p>Ves el calendario completo y lo ajustas antes de publicar.</p></li>
-<li><h3>Publicación y mejora</h3><p>Publicamos, medimos y mejoramos con lo que funciona.</p></li>
-</ol>
-</div></section>
+      <section class="spotlight">
+        <div class="image visual visual-strategy" aria-hidden="true">
+          <div class="strategy-board"><span>ESTRATEGIA EDITORIAL</span><b>01</b><b>02</b><b>03</b><b>04</b><small>Temas · Canales · Objetivos</small></div>
+        </div>
+        <div class="content">
+          <h2>Diseñamos un sistema editorial</h2>
+          <p>Definimos los temas, formatos, canales y frecuencia de publicación según tus objetivos comerciales. Cada pieza cumple una función dentro de una estrategia, no es contenido por volumen.</p>
+        </div>
+      </section>
 
-<section id="faq"><div class="w">
-<h2>Preguntas frecuentes.</h2>
-<div style="margin-top:2rem">
-<details><summary>¿El contenido suena a robot?</summary><p>No debería. Cada cuenta se configura con tu tono, tus propiedades y ejemplos que te gustan, y una persona lo revisa antes de publicar.</p></details>
-<details><summary>¿Quién aprueba lo que se publica?</summary><p>Tú. Recibes un calendario para aprobar antes de publicar, y nosotros hacemos una revisión previa.</p></details>
-<details><summary>¿Trabajan solo con inmobiliarias?</summary><p>Empezamos por inmobiliarias. Si tienes otro rubro (clínicas, restaurantes, tiendas), escríbenos y vemos si podemos ayudarte.</p></details>
-<details><summary>¿Qué pasa con mis datos?</summary><p>Usamos tu información solo para tu cuenta y no la compartimos con otros clientes.</p></details>
-<details><summary>¿Puedo cambiar de plan o cancelar?</summary><p>Sí. Puedes subir o bajar de plan cada mes y cancelar con 30 días de aviso después del primer mes.</p></details>
-</div>
-</div></section>
+      <section class="spotlight">
+        <div class="image visual visual-production" aria-hidden="true">
+          <div class="production-window"><div class="window-dots"><i></i><i></i><i></i></div><strong>De brief a contenido</strong><div class="production-progress"><i></i></div><small>IA + revisión editorial</small></div>
+        </div>
+        <div class="content">
+          <h2>Producimos y afinamos con IA</h2>
+          <p>Generamos borradores con rapidez y los revisamos con criterio humano. Ajustamos tono, claridad, estructura y precisión para que cada entrega suene a tu marca y esté lista para usar.</p>
+        </div>
+      </section>
 
-<section id="contacto"><div class="w"><div class="end"><canvas class="bgc" id="bg2" aria-hidden="true"></canvas>
-<h2>Empieza con un diagnóstico gratis.</h2>
-<p>Cuéntanos de tu inmobiliaria y tu objetivo. En 48 horas te mostramos qué contenido prepararíamos y qué plan encaja.</p>
-<div class="cta"><a class="btn" href="https://wa.me/59891093747?text=Hola%20me%20interesa%20contratar%20su%20servicio%20de%20Sectora." target="_blank" rel="noopener">Escríbenos por WhatsApp</a><a class="btn alt" href="mailto:tomas.colombatti@gmail.com?subject=Diagn%C3%B3stico%20gratis">tomas.colombatti@gmail.com</a></div>
-</div></div></section>
-</main>
-<footer><div class="w">© 2026 Sectora · Marketing que no duerme. Contenido y marketing con IA para inmobiliarias de Latinoamérica.</div></footer>
-<a class="wa" href="https://wa.me/59891093747?text=Hola%20me%20interesa%20contratar%20su%20servicio%20de%20Sectora." target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z" fill="currentColor"/></svg><span>WhatsApp</span></a>
+      <section class="spotlight">
+        <div class="image visual visual-growth" aria-hidden="true">
+          <div class="growth-chart"><span>MEJORA CONTINUA</span><div class="bars"><i></i><i></i><i></i><i></i><i></i></div><small>Publicar · Medir · Aprender</small></div>
+        </div>
+        <div class="content">
+          <h2>Publicamos, medimos y mejoramos</h2>
+          <p>Observamos qué temas y formatos generan mejores respuestas. Aprendemos de los resultados y usamos esa información para mejorar el siguiente ciclo de contenido.</p>
+        </div>
+      </section>
+    </section>
 
+    <section id="formatos" class="wrapper style3 special">
+      <div class="inner">
+        <header class="major">
+          <span class="eyebrow">Formatos</span>
+          <h2>Una idea. El formato adecuado. Cada canal.</h2>
+          <p>Seleccionamos el formato según el mensaje, la audiencia y el momento del recorrido de compra.</p>
+        </header>
+        <ul class="features format-features">
+          <li class="icon solid fa-newspaper">
+            <h3>Artículos</h3>
+            <p>Ideas de valor, posicionamiento orgánico y autoridad temática.</p>
+          </li>
+          <li class="icon solid fa-mobile-alt">
+            <h3>Reels y Shorts</h3>
+            <p>Guiones breves, ritmo y mensajes pensados para captar atención.</p>
+          </li>
+          <li class="icon solid fa-images">
+            <h3>Carruseles</h3>
+            <p>Contenido visual para explicar, educar y generar conversación.</p>
+          </li>
+          <li class="icon solid fa-paper-plane">
+            <h3>Newsletters</h3>
+            <p>Comunicación periódica para nutrir relaciones y oportunidades.</p>
+          </li>
+          <li class="icon solid fa-file-pdf">
+            <h3>Whitepapers</h3>
+            <p>Recursos descargables para profundizar y demostrar experiencia.</p>
+          </li>
+          <li class="icon solid fa-chart-line">
+            <h3>Casos de éxito</h3>
+            <p>Historias concretas que muestran resultados y reducen fricción.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-<script>
-var S=[
-{n:"Fichas de propiedades",t:"Fichas listas para publicar",a:[["Agente de fichas","Redacta la descripción de cada propiedad a partir de tus datos y fotos."],["Agente de portales","Adapta el texto al formato de cada portal y red social."],["Revisión humana","Una persona corrige y aprueba antes de publicar."]],s:"Apartamento luminoso de 2 dormitorios, con balcón y cerca del transporte. Agenda tu visita esta semana."},
-{n:"Videos y redes",t:"Contenido para tus redes todas las semanas",a:[["Agente de guiones","Escribe el guion de un video corto para cada propiedad."],["Agente de calendario","Propone qué publicar y cuándo, cada semana."],["Revisión humana","Ajustamos el tono y el mensaje antes de publicar."]],s:"¿Buscas tu primer hogar? Mira este recorrido de 20 segundos y escríbenos para visitarlo."},
-{n:"Consultas",t:"Respuestas rápidas a tus interesados",a:[["Agente de respuestas","Propone respuestas a las preguntas frecuentes."],["Agente de calificación","Identifica quién está listo para visitar."],["Agente de agenda","Sugiere horarios de visita y los deja anotados."]],s:"Hola, sí, sigue disponible. ¿Te gustaría visitarlo el jueves o el sábado?"},
-{n:"Seguimiento",t:"Nadie se queda sin respuesta",a:[["Agente de recordatorios","Te avisa a quién escribir cada día."],["Agente de reactivación","Prepara mensajes para quienes no respondieron."],["Reporte","Muestra qué contenido y qué mensajes funcionaron."]],s:"Hola Ana, ¿pudiste pensar en la propiedad que visitaste? Si quieres, te envío opciones similares."}
-];
-var tabs=document.getElementById("tabs"),panel=document.getElementById("panel");
-function show(i){
- var x=S[i],h='<h3>'+x.t+'</h3><ul>';
- x.a.forEach(function(g){h+='<li><b>'+g[0]+'</b><span>'+g[1]+'</span></li>'});
- h+='</ul><div class="sample"><em>Ejemplo</em>“'+x.s+'”</div>';
- panel.innerHTML=h;
- Array.prototype.forEach.call(tabs.children,function(b,j){b.setAttribute("aria-selected",j===i?"true":"false")});
-}
-S.forEach(function(x,i){
- var b=document.createElement("button");
- b.type="button";b.setAttribute("role","tab");b.textContent=x.n;
- b.addEventListener("click",function(){show(i)});
- tabs.appendChild(b);
-});
-show(0);
-</script>
-<script>
-function Net(c,dk){var x=c.getContext("2d"),N=[],W=0,H=0,t=0,rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function sz(){var r=c.parentNode.getBoundingClientRect(),D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);if(!N.length)for(var i=0,n=Math.round(W*H/15000);i<n;i++)N.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3});if(rm)f1()}
-function f1(){x.clearRect(0,0,W,H);var k=(dk||matchMedia("(prefers-color-scheme:dark)").matches)?"234,242,238":"15,59,52",a=.3+(Math.sin(t*.45)+1)*.55,cx=W*.04,cy=H*.6,R=Math.hypot(W,H)*.8,g=x.createRadialGradient(cx,cy,0,cx,cy,R),i,j,p,q,d;
-g.addColorStop(0,"rgba(242,169,0,.22)");g.addColorStop(1,"rgba(242,169,0,0)");x.fillStyle=g;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,-(a+.5),-a);x.closePath();x.fill();
-for(i=0;i<N.length;i++){p=N[i];if(!rm){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x+=W;if(p.x>W)p.x-=W;if(p.y<0)p.y+=H;if(p.y>H)p.y-=H}
-for(j=i+1;j<N.length;j++){q=N[j];d=Math.hypot(p.x-q.x,p.y-q.y);if(d<140){x.strokeStyle="rgba("+k+","+.2*(1-d/140)+")";x.lineWidth=1;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke()}}}
-for(i=0;i<N.length;i++){p=N[i];var an=Math.atan2(cy-p.y,p.x-cx),on=an>a&&an<a+.5&&Math.hypot(p.x-cx,p.y-cy)<R;x.fillStyle=on?"rgba(242,169,0,.95)":"rgba("+k+",.4)";x.beginPath();x.arc(p.x,p.y,on?3.6:2.2,0,6.283);x.fill()}
-t+=.016}
-function loop(){f1();requestAnimationFrame(loop)}
-sz();if(window.ResizeObserver)new ResizeObserver(sz).observe(c.parentNode);else addEventListener("resize",sz);if(rm)f1();else loop()}
-Net(document.getElementById("bg"));Net(document.getElementById("bg2"),true);
-</script>
-<script>
-(function(){
-var AC,mg,bus,nb,tm,on=false,mu=false,vol=.4,nx=0,bi=0,lp=79,B=60/92,SW=.64,
-CH=[{r:36,v:[64,67,71,74],s:[0,2,4,7,9,11]},{r:45,v:[61,67,71,76],s:[9,11,1,2,4,6,7]},{r:38,v:[65,69,72,76],s:[2,4,5,7,9,11,0]},{r:43,v:[65,69,71,76],s:[7,9,11,0,2,4,5]},{r:40,v:[62,67,71,76],s:[4,6,7,9,11,1,2]}],
-PR=[0,1,2,3,4,1,2,3],
-IP='<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',IQ='<path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor" stroke="none"/>',
-IS='<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',IM='<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/>';
-function $(s){return document.querySelector(s)}
-function mf(m){return 440*Math.pow(2,(m-69)/12)}
-function rnd(a){return a[Math.floor(Math.random()*a.length)]}
-try{var sv=+localStorage.getItem("sectora.vol");if(sv>=0&&sv<=100&&localStorage.getItem("sectora.vol")!==null)vol=sv/100;mu=localStorage.getItem("sectora.mute")==="1";on=localStorage.getItem("sectora.music")!=="off"}catch(e){on=true}
-function lv(){if(AC)mg.gain.setTargetAtTime(mu||!on?0:vol*vol*3.6,AC.currentTime,.05)}
-function ui(){$("#mpb svg").innerHTML=on?IQ:IP;$("#mpb").setAttribute("aria-label",on?"Pausar música":"Reproducir música");$("#mpm svg").innerHTML=mu||vol===0?IM:IS;$("#mpm").setAttribute("aria-pressed",mu?"true":"false");$("#mpm").setAttribute("aria-label",mu?"Activar sonido":"Silenciar");$("#mp").classList.toggle("pl",on&&!mu);$("#mpv").value=Math.round(vol*100)}
-function ep(m,t,d,v){[[1,1,1],[2,.3,.6],[4,.1,.3]].forEach(function(p){var o=AC.createOscillator(),g=AC.createGain(),e=t+Math.max(.1,d*p[2]);o.frequency.value=mf(m)*p[0];o.detune.value=(Math.random()-.5)*6;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*p[1],t+.01);g.gain.exponentialRampToValueAtTime(.0001,e);o.connect(g);g.connect(bus);o.start(t);o.stop(e+.05)})}
-function bs(m,t,v){var o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type="triangle";o.frequency.value=mf(m);f.type="lowpass";f.frequency.value=520;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+B*.95);o.connect(f);f.connect(g);g.connect(bus);o.start(t);o.stop(t+B)}
-function nz(t,d,hp,v){var s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;f.type="highpass";f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(bus);s.start(t);s.stop(t+d+.02)}
-function fit(m){while(m<34)m+=12;while(m>50)m-=12;return m}
-function chord(c,t,d,v){c.v.forEach(function(m,i){ep(m,t+i*.012,d,v)})}
-function sc(t,n){
- var bar=Math.floor(n/4)%8,b=n%4,c=CH[PR[bar]],nx2=CH[PR[(bar+1)%8]],sk=t+SW*B,notes;
- bs(fit(b===0?c.r:b===1?c.r+rnd([4,7]):b===2?c.r+7:nx2.r+(nx2.r>=c.r?-1:1)),t,.34);
- nz(t,.22,7000,.045);if(b===1||b===3){nz(sk,.18,7000,.03);nz(t,.07,3000,.05)}
- if(b===0)chord(c,t,1.7,.05);
- if(b===1&&Math.random()<.65)chord(c,sk,.5,.04);
- if(b===3&&Math.random()<.4)chord(c,sk,.5,.04);
- if(Math.random()<.5&&!(b===0&&bar%4===0&&Math.random()<.5)){
-  notes=[];for(var m=72;m<=91;m++)if(c.s.indexOf(m%12)>-1&&Math.abs(m-lp)<=5)notes.push(m);
-  if(notes.length){lp=rnd(notes);ep(lp,Math.random()<.5?t:sk,.4+Math.random()*.9,.055)}}}
-function tk(){while(nx<AC.currentTime+.3){sc(nx,bi);nx+=B;bi++}}
-function init(){AC=new(window.AudioContext||window.webkitAudioContext)();
- var cp=AC.createDynamicsCompressor(),lw=AC.createBiquadFilter(),dr=AC.createGain(),wt=AC.createGain(),rv=AC.createConvolver(),L=Math.floor(AC.sampleRate*1.6),ir=AC.createBuffer(2,L,AC.sampleRate),i,c,d;
- for(c=0;c<2;c++){d=ir.getChannelData(c);for(i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.8)}
- rv.buffer=ir;wt.gain.value=.25;bus=AC.createGain();lw.type="lowpass";lw.frequency.value=4800;mg=AC.createGain();mg.gain.value=0;
- bus.connect(dr);bus.connect(rv);rv.connect(wt);dr.connect(lw);wt.connect(lw);lw.connect(cp);cp.connect(mg);mg.connect(AC.destination);
- nb=AC.createBuffer(1,Math.floor(AC.sampleRate/2),AC.sampleRate);d=nb.getChannelData(0);for(i=0;i<d.length;i++)d[i]=Math.random()*2-1;nx=AC.currentTime+.1;bi=0}
-function pref(v){try{localStorage.setItem("sectora.music",v)}catch(e){}}
-function start(){if(!AC)init();on=true;AC.resume();nx=Math.max(nx,AC.currentTime+.05);lv();clearInterval(tm);tm=setInterval(tk,40)}
-function stop(){on=false;lv();clearInterval(tm);setTimeout(function(){if(!on&&AC)AC.suspend()},350)}
-function go(){if(on){stop();pref("off")}else{start();pref("on")}ui();hideO()}
-function hideO(){var o=$("#mo");if(!o||o.className.indexOf("on")<0)return;o.className="on out";$("#mp").classList.remove("hl");setTimeout(function(){o.className=""},380);try{sessionStorage.setItem("sectora.intro","1")}catch(e){}}
-function unlock(){if(on&&AC&&AC.state!=="running")AC.resume()}
-function mute(){mu=!mu;try{localStorage.setItem("sectora.mute",mu?"1":"0")}catch(e){}lv();ui()}
-$("#mpb").addEventListener("click",go);$("#mpm").addEventListener("click",mute);
-$("#mpv").addEventListener("input",function(){vol=this.value/100;try{localStorage.setItem("sectora.vol",this.value)}catch(e){}if(vol>0&&mu){mu=false;try{localStorage.setItem("sectora.mute","0")}catch(e){}}lv();ui()});
-document.addEventListener("keydown",function(e){if((e.key==="m"||e.key==="M")&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.matches&&e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,select,[contenteditable]'))){e.preventDefault();mute()}});
-["pointerdown","keydown","touchend"].forEach(function(t){document.addEventListener(t,unlock,true)});
-$("#mo").addEventListener("click",function(){hideO();unlock()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")hideO()});
-var seen=false;try{seen=sessionStorage.getItem("sectora.intro")==="1"}catch(e){}
-if(on)start();
-if(on&&!seen){$("#mo").className="on";$("#mp").classList.add("hl");$("#mok").focus()}
-ui()})();
-</script>
+    <section id="cta" class="wrapper style4">
+      <div class="inner">
+        <header>
+          <h2>Tu empresa ya tiene conocimiento. Hagamos que se vea.</h2>
+          <p>Cuéntanos qué quieres conseguir y diseñamos una propuesta de contenido a la medida de tu negocio.</p>
+        </header>
+        <ul class="actions stacked">
+          <li><a href="https://wa.me/59891093747" class="button fit primary" data-wa="Hola Sectora, quiero recibir una propuesta de contenido B2B para mi empresa.">Hablemos por WhatsApp</a></li>
+          <li><a href="#contacto" class="button fit scrolly">Solicitar una demo</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="contacto" class="wrapper style5">
+      <div class="inner contact-inner">
+        <header class="major">
+          <span class="eyebrow">Contacto</span>
+          <h2>Empecemos a crear</h2>
+          <p>Cuéntanos un poco sobre tu empresa. Te responderemos para entender tus objetivos y conversar sobre el siguiente paso.</p>
+        </header>
+
+        <form class="sectora-form" id="contact-form" novalidate>
+          <div class="row gtr-uniform">
+            <div class="col-6 col-12-xsmall">
+              <label for="nombre">Nombre</label>
+              <input type="text" name="nombre" id="nombre" placeholder="Tu nombre" required autocomplete="name">
+            </div>
+            <div class="col-6 col-12-xsmall">
+              <label for="email">Email de trabajo</label>
+              <input type="email" name="email" id="email" placeholder="nombre@empresa.com" required autocomplete="email">
+            </div>
+            <div class="col-12">
+              <label for="empresa">Empresa</label>
+              <input type="text" name="empresa" id="empresa" placeholder="Nombre de tu empresa" autocomplete="organization">
+            </div>
+            <div class="col-12">
+              <label for="mensaje">¿Qué necesitas conseguir?</label>
+              <textarea name="mensaje" id="mensaje" placeholder="Cuéntanos sobre tu empresa, tus objetivos y el contenido que necesitas." rows="5" required></textarea>
+            </div>
+            <div class="col-12">
+              <ul class="actions">
+                <li><button type="submit" class="button primary">Enviar por WhatsApp</button></li>
+              </ul>
+              <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </form>
+
+        <div class="booking" id="agenda">
+          <div>
+            <h3>¿Prefieres coordinar una llamada?</h3>
+            <p>Si ya tienes un enlace de agenda, podemos mostrar aquí tus horarios disponibles. Mientras tanto, coordinamos directamente por WhatsApp.</p>
+          </div>
+          <div class="booking-frame" hidden></div>
+          <div class="booking-fallback">
+            <a href="https://wa.me/59891093747" class="button" data-wa="Hola Sectora, quiero agendar una llamada para conversar sobre contenido B2B.">Coordinar una llamada</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="footer">
+      <ul class="icons">
+        <li><a href="https://wa.me/59891093747" class="icon brands fa-whatsapp" data-wa="Hola Sectora, quiero más información sobre sus servicios." aria-label="WhatsApp"><span class="label">WhatsApp</span></a></li>
+        <li><a href="#contacto" class="icon solid fa-envelope" aria-label="Contacto"><span class="label">Contacto</span></a></li>
+      </ul>
+      <ul class="copyright">
+        <li>&copy; <span id="year">2026</span> Sectora</li>
+        <li>Contenido B2B con IA</li>
+        <li>Diseño adaptado de <a href="https://html5up.net/spectral" target="_blank" rel="noopener">Spectral by HTML5 UP</a></li>
+      </ul>
+    </footer>
+  </div>
+
+  <a class="wa-float" href="https://wa.me/59891093747" data-wa="Hola Sectora, tengo una consulta sobre sus servicios." aria-label="Escribir a Sectora por WhatsApp">
+    <span class="icon brands fa-whatsapp" aria-hidden="true"></span><span>WhatsApp</span>
+  </a>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

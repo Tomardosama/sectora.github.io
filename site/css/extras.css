@@ -1,0 +1,77 @@
+/*
+ * Sectora — adaptaciones de identidad y componentes sobre Spectral.
+ * La base visual procede de Spectral by HTML5 UP (CCA 3.0).
+ */
+html { scroll-behavior: smooth; scroll-padding-top: 4em; }
+#header.alt h1 { opacity: 1; pointer-events: auto; }
+#header.alt { background: rgba(46, 56, 66, 0.18); }
+#header h1 a { letter-spacing: .18em; text-transform: uppercase; font-weight: 800; }
+#banner { background-color: #2e3842; }
+#banner .inner { max-width: 58em; padding: 0 2em; }
+#banner h2 { letter-spacing: .28em; }
+#banner p { max-width: 48em; margin-left: auto; margin-right: auto; }
+.eyebrow { display: block; margin-bottom: 1.1em; color: #00ffcc; font-size: .72em; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; }
+.wrapper.style5 .eyebrow { color: #21b2a6; }
+.service-icons { margin-bottom: 1.5em; }
+.process-heading { max-width: 60em; margin: 0 auto 3em; padding: 5em 3em 0; text-align: center; }
+.process-heading p { color: rgba(255,255,255,.7); }
+.visual { min-height: 25em; padding: 2em; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, rgba(0,255,204,.18), transparent 42%), linear-gradient(135deg,#202a34,#35495a); }
+.visual-card, .strategy-board, .production-window, .growth-chart { width: min(85%, 25em); padding: 2em; border: 1px solid rgba(255,255,255,.24); border-radius: 5px; background: rgba(18,25,33,.82); box-shadow: 0 2em 4em rgba(0,0,0,.25); }
+.visual-kicker, .strategy-board > span, .growth-chart > span { display: block; margin-bottom: 1.8em; color: #00ffcc; font-size: .68em; letter-spacing: .2em; }
+.visual-card strong, .production-window strong { display: block; font-size: 1.25em; letter-spacing: .1em; text-transform: uppercase; }
+.visual-lines { display: grid; gap: .65em; margin: 1.6em 0; }
+.visual-lines i { height: 6px; border-radius: 5px; background: rgba(255,255,255,.24); }
+.visual-lines i:nth-child(2) { width: 78%; }
+.visual-lines i:nth-child(3) { width: 54%; }
+.visual-tag, .production-window small, .growth-chart small { color: rgba(255,255,255,.65); font-size: .7em; letter-spacing: .12em; }
+.visual-strategy { background: radial-gradient(circle at 80% 20%, rgba(118,125,255,.28), transparent 42%), linear-gradient(135deg,#25283f,#505393); }
+.strategy-board { display: grid; grid-template-columns: repeat(2,1fr); gap: 1em; }
+.strategy-board > span, .strategy-board small { grid-column: 1/-1; }
+.strategy-board b { display: grid; place-items: center; min-height: 4em; border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 1.4em; }
+.strategy-board b:nth-of-type(2n) { background: rgba(255,255,255,.08); }
+.visual-production { background: radial-gradient(circle at 20% 80%, rgba(237,73,51,.24), transparent 45%), linear-gradient(135deg,#252b34,#4b3c42); }
+.production-window { text-align: left; }
+.window-dots { display: flex; gap: .45em; margin-bottom: 2em; }
+.window-dots i { width: .55em; height: .55em; border-radius: 50%; background: #ed4933; }
+.window-dots i:nth-child(2) { background: #e6b85c; }
+.window-dots i:nth-child(3) { background: #21b2a6; }
+.production-progress { height: 7px; margin: 1.5em 0; border-radius: 10px; background: rgba(255,255,255,.15); overflow: hidden; }
+.production-progress i { display: block; width: 78%; height: 100%; background: #21b2a6; }
+.visual-growth { background: radial-gradient(circle at 80% 20%, rgba(0,255,204,.18), transparent 42%), linear-gradient(135deg,#1f3038,#274c51); }
+.bars { display: flex; align-items: end; gap: .7em; height: 9em; padding: 1em 0; border-bottom: 1px solid rgba(255,255,255,.3); }
+.bars i { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(#00ffcc,#21b2a6); }
+.bars i:nth-child(1) { height: 30%; }.bars i:nth-child(2) { height: 48%; }.bars i:nth-child(3) { height: 42%; }.bars i:nth-child(4) { height: 72%; }.bars i:nth-child(5) { height: 95%; }
+.format-features li { min-height: 15em; }
+.contact-inner { max-width: 60em; }
+.wrapper.style5 .major p { max-width: 54em; }
+.sectora-form { margin: 0 auto; max-width: 56em; }
+.sectora-form label { display: block; margin: 0 0 .6em; color: #2e3842; font-size: .8em; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.sectora-form input, .sectora-form textarea { width: 100%; }
+.form-message { min-height: 1.5em; margin: .8em 0 0; color: #2e3842; font-size: .85em; }
+.form-message.error { color: #c0392b; }
+.booking { display: flex; align-items: center; justify-content: space-between; gap: 2em; margin-top: 5em; padding: 2em; border: 1px solid #dfdfdf; border-radius: 4px; }
+.booking h3 { color: #2e3842; }
+.booking p { margin: 0; color: #6e6872; }
+.booking-fallback { flex: 0 0 auto; }
+.booking-frame { flex: 1 1 100%; min-width: 0; }
+.booking-frame[hidden], .booking-fallback[hidden] { display: none; }
+.booking-frame iframe { display: block; width: 100%; min-height: 680px; border: 0; }
+.wa-float { position: fixed; right: 1.25em; bottom: 1.25em; z-index: 10001; display: inline-flex; align-items: center; gap: .65em; padding: .9em 1.25em; border: 0; border-radius: 3px; background: #21b2a6; color: #fff; box-shadow: 0 1em 2em rgba(0,0,0,.25); font-size: .75em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.wa-float:hover { background: #27c5b8; color: #fff; }
+.wa-float .icon { border: 0; }
+.wa-float .icon:before { margin: 0; }
+@media screen and (max-width: 980px) {
+  .booking { display: block; }
+  .booking-fallback { margin-top: 1.5em; }
+}
+@media screen and (max-width: 736px) {
+  #banner .inner { padding: 0 1em; }
+  .process-heading { padding: 4em 2em 0; }
+  .visual { min-height: 19em; padding: 1.25em; }
+  .booking { padding: 1.5em; }
+  .wa-float { right: .75em; bottom: .75em; padding: .8em 1em; }
+  .wa-float > span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
