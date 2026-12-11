@@ -60,7 +60,29 @@ html { scroll-behavior: smooth; scroll-padding-top: 4em; }
 .wa-float:hover { background: #27c5b8; color: #fff; }
 .wa-float .icon { border: 0; }
 .wa-float .icon:before { margin: 0; }
+/* Sección para inmobiliarias: piloto y planes */
+.plan-tag { display: inline-block; margin-bottom: 1em; padding: .35em .9em; border-radius: 3px; background: #21b2a6; color: #fff; font-size: .62em; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+.pilot-card { display: flex; align-items: center; justify-content: space-between; gap: 2.5em; margin: 0 auto 3em; padding: 2.5em; max-width: 60em; border: 1px solid #dfdfdf; border-radius: 4px; text-align: left; background: #f7fbfa; }
+.pilot-card h3 { color: #2e3842; margin-bottom: .5em; }
+.pilot-card p { margin: 0; color: #6e6872; }
+.pilot-price { flex: 0 0 auto; display: grid; justify-items: center; gap: .3em; text-align: center; }
+.pilot-price strong { color: #2e3842; font-size: 2em; letter-spacing: .05em; }
+.pilot-price small { margin-bottom: 1em; color: #6e6872; font-size: .75em; letter-spacing: .15em; text-transform: uppercase; }
+.plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5em; max-width: 60em; margin: 0 auto; text-align: left; }
+.plan { display: flex; flex-direction: column; padding: 2em; border: 1px solid #dfdfdf; border-radius: 4px; background: #fff; }
+.plan h3 { color: #2e3842; margin-bottom: .3em; }
+.plan-price { margin-bottom: 1.2em; color: #6e6872; }
+.plan-price strong { color: #2e3842; font-size: 1.6em; }
+.plan ul { flex: 1; margin: 0 0 1.5em; padding-left: 1.1em; color: #6e6872; font-size: .9em; }
+.plan ul li { padding-left: .2em; margin-bottom: .45em; }
+.plan ul b { color: #2e3842; }
+.plan-featured { border: 2px solid #21b2a6; box-shadow: 0 1em 2.5em rgba(33,178,166,.15); }
+.plan-featured .plan-tag { align-self: flex-start; }
+.plan-note { max-width: 50em; margin: 2.5em auto 0; color: #6e6872; font-size: .8em; }
 @media screen and (max-width: 980px) {
+  .plan-grid { grid-template-columns: 1fr; max-width: 32em; }
+  .pilot-card { display: block; }
+  .pilot-price { margin-top: 1.5em; }
   .booking { display: block; }
   .booking-fallback { margin-top: 1.5em; }
 }

@@ -1,0 +1,57 @@
+name: Deploy Sectora to GitHub Pages
+
+# Publica la landing (site/) en la raíz y la demo de Sectora Studio en /studio/.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Studio dependencies
+        working-directory: studio/apps/web
+        run: npm install
+      - name: Build Studio static demo
+        working-directory: studio/apps/web
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}/studio
+      - name: Assemble site
+        run: |
+          mkdir -p _site/studio
+          cp -r site/. _site/
+          cp -r studio/apps/web/out/. _site/studio/
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

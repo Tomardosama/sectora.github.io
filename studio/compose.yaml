@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite:////var/lib/inmopilot/inmopilot.db
+      CORS_ORIGINS: http://localhost:3000
+      REVIEW_ACTION_TOKEN: ${REVIEW_ACTION_TOKEN:-}
+    volumes:
+      - inmopilot_data:/var/lib/inmopilot
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  inmopilot_data:

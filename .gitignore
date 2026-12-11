@@ -1,0 +1,32 @@
+# Material local que nunca se sube (versiones viejas, zips, contactos)
+_archivo/
+*.zip
+*contactos*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+*.db
+*.sqlite
+*.sqlite3
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+npm-debug.log*
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
