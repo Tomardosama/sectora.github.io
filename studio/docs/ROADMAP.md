@@ -12,12 +12,13 @@
 
 ## Etapa 2 — Identidad y seguridad (bloqueante para piloto externo)
 - [x] Login con sesiones que vencen y se revocan al salir.
-- [ ] Recuperación de cuenta por correo.
+- [x] Recuperación de contraseña (por correo con SMTP o con enlace generado por un admin) y cambio de contraseña.
 - [x] Organizaciones y membresías.
 - [x] Roles owner/admin/editor/reviewer.
 - [x] Aislamiento de registros por organización en cada consulta.
 - [x] Rate limiting de login y registro de accesos.
-- [ ] Cookies HttpOnly + CSRF antes de abrir a clientes externos.
+- [x] Sesión en cookie HttpOnly + token CSRF.
+- [x] PostgreSQL y despliegue en un servidor con HTTPS (`deploy/`).
 - [x] Tests de autorización y aislamiento.
 
 ## Etapa 2b — Agentes de contenido (engine)
@@ -41,6 +42,6 @@
 
 ## Etapa 5 — Escala
 - [ ] Migración Alembic.
-- [ ] PostgreSQL administrado.
+- [x] PostgreSQL (con CI contra PostgreSQL 16).
 - [ ] Colas para tareas lentas y webhooks.
 - [ ] Observabilidad, alertas y recuperación ante fallos.

@@ -1,0 +1,82 @@
+# Despliegue de producción de Sectora Studio en un servidor con Docker.
+# Uso: cp .env.example .env  (completar)  y luego  docker compose up -d --build
+# Solo Caddy expone puertos (80/443). PostgreSQL, Studio y el motor quedan en la red interna.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sectora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en deploy/.env}
+      POSTGRES_DB: sectora
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sectora -d sectora"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  engine:
+    build:
+      context: ../engine
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      ENGINE_API_KEY: ${ENGINE_API_KEY:?Define ENGINE_API_KEY en deploy/.env}
+    volumes:
+      - engine_data:/var/lib/engine
+    restart: unless-stopped
+
+  studio:
+    build:
+      context: ../studio
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      engine:
+        condition: service_started
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://sectora:${POSTGRES_PASSWORD}@db:5432/sectora
+      CORS_ORIGINS: https://${SECTORA_DOMAIN:?Define SECTORA_DOMAIN en deploy/.env}
+      PUBLIC_APP_URL: https://${SECTORA_DOMAIN}
+      COOKIE_SECURE: "true"
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
+      ENGINE_URL: http://engine:8001
+      ENGINE_API_KEY: ${ENGINE_API_KEY}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - studio
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SECTORA_DOMAIN: ${SECTORA_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  engine_data:
+  caddy_data:
+  caddy_config:

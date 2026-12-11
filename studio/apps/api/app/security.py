@@ -54,6 +54,11 @@ def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def csrf_for(session_token: str) -> str:
+    """Token anti-CSRF derivado de la sesión. Otro sitio no puede calcularlo: no puede leer la cookie HttpOnly."""
+    return hashlib.sha256(b"sectora-csrf:" + session_token.encode("utf-8")).hexdigest()
+
+
 class LoginRateLimiter:
     def __init__(self, max_failures: int = 5, window_seconds: int = 15 * 60):
         self.max_failures = max_failures

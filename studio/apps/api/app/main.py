@@ -1,15 +1,18 @@
 import json
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import engine_client
+from . import engine_client, mailer
 from .auth import (
+    MANAGE_ROLES,
     AuthContext,
     get_auth_context,
     require_editor,
@@ -25,6 +28,7 @@ from .models import (
     CampaignDraft,
     Membership,
     Organization,
+    PasswordResetToken,
     User,
 )
 from .schemas import (
@@ -40,13 +44,18 @@ from .schemas import (
     MemberCreate,
     MemberRead,
     OrganizationRead,
+    PasswordChange,
+    PasswordResetConfirm,
+    PasswordResetRequest,
     RegisterRequest,
+    ResetLinkRead,
     ReviewDecision,
     SessionRead,
     UserRead,
 )
 from .security import (
     DUMMY_PASSWORD_HASH,
+    csrf_for,
     hash_password,
     hash_token,
     login_limiter,
@@ -71,9 +80,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization", "X-Organization-Id"],
+    allow_headers=["Content-Type", "X-Organization-Id", "X-CSRF-Token"],
 )
 
 AGENT_LABELS = {
@@ -84,6 +93,10 @@ AGENT_LABELS = {
 
 
 # ---------------------------------------------------------------- utilidades
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
 def client_ip(request: Request) -> str:
@@ -138,10 +151,27 @@ def start_session(db: Session, user: User) -> tuple[str, AuthSession]:
     return token, session_row
 
 
-def session_response(db: Session, user: User, token: str, session_row: AuthSession) -> SessionRead:
+def set_session_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=settings.cookie_name,
+        value=token,
+        max_age=settings.session_ttl_hours * 3600,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+
+
+def clear_session_cookie(response: Response) -> None:
+    response.delete_cookie(key=settings.cookie_name, path="/", secure=settings.cookie_secure, httponly=True, samesite="lax")
+
+
+def session_response(db: Session, user: User, token: str, session_row: AuthSession, response: Response) -> SessionRead:
+    set_session_cookie(response, token)
     organizations = user_organizations(db, user)
     return SessionRead(
-        token=token,
+        csrf_token=csrf_for(token),
         expires_at=session_row.expires_at,
         user=UserRead(id=user.id, name=user.name, email=user.email),
         organization=organizations[0],
@@ -190,7 +220,7 @@ def auth_config(db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/register", response_model=SessionRead, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+def register(payload: RegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     user_count = db.scalar(select(func.count(User.id)))
     if user_count and not settings.allow_signup:
         raise HTTPException(status_code=403, detail="El registro está cerrado. Pide a un administrador que te invite.")
@@ -210,11 +240,11 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
     token, session_row = start_session(db, user)
     db.add(AccessLog(email=user.email, event="register", ip=client_ip(request)))
     db.commit()
-    return session_response(db, user, token, session_row)
+    return session_response(db, user, token, session_row, response)
 
 
 @app.post("/api/auth/login", response_model=SessionRead)
-def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     ip = client_ip(request)
     if login_limiter.is_blocked(payload.email, ip):
         db.add(AccessLog(email=payload.email[:254], event="login_blocked", ip=ip))
@@ -233,25 +263,138 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     token, session_row = start_session(db, user)
     db.add(AccessLog(email=user.email, event="login_ok", ip=ip))
     db.commit()
-    return session_response(db, user, token, session_row)
+    return session_response(db, user, token, session_row, response)
 
 
 @app.post("/api/auth/logout")
-def logout(request: Request, context: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
+def logout(
+    request: Request, response: Response,
+    context: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db),
+):
     session_row = db.get(AuthSession, context.session.id)
     session_row.revoked = True
     db.add(AccessLog(email=context.user.email, event="logout", ip=client_ip(request)))
     db.commit()
+    clear_session_cookie(response)
     return {"ok": True}
 
 
 @app.get("/api/auth/me", response_model=MeRead)
 def me(context: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db)):
     return MeRead(
+        csrf_token=context.csrf_token,
         user=UserRead(id=context.user.id, name=context.user.name, email=context.user.email),
         organization=organization_read(context.organization, context.role),
         organizations=user_organizations(db, context.user),
     )
+
+
+def revoke_sessions(db: Session, user_id: int, keep_session_id: int | None = None) -> None:
+    query = update(AuthSession).where(AuthSession.user_id == user_id, AuthSession.revoked.is_(False))
+    if keep_session_id is not None:
+        query = query.where(AuthSession.id != keep_session_id)
+    db.execute(query.values(revoked=True))
+
+
+def create_reset_link(db: Session, user: User) -> tuple[str, PasswordResetToken]:
+    # Un enlace nuevo invalida los anteriores de la misma persona.
+    db.execute(
+        update(PasswordResetToken)
+        .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used.is_(False))
+        .values(used=True)
+    )
+    token = new_session_token()
+    row = PasswordResetToken(
+        user_id=user.id,
+        token_hash=hash_token(token),
+        expires_at=datetime.now(timezone.utc) + timedelta(minutes=settings.password_reset_ttl_minutes),
+    )
+    db.add(row)
+    # El token va en el fragmento (#): el navegador no lo envía a servidores ni en el Referer.
+    return f"{settings.public_app_url.rstrip('/')}/#reset={token}", row
+
+
+@app.post("/api/auth/password-reset/request")
+def request_password_reset(payload: PasswordResetRequest, request: Request, db: Session = Depends(get_db)):
+    ip = client_ip(request)
+    limiter_key = "reset:" + payload.email
+    if login_limiter.is_blocked(limiter_key, ip):
+        raise HTTPException(status_code=429, detail="Demasiados pedidos. Espera 15 minutos y vuelve a intentar.")
+    login_limiter.record_failure(limiter_key, ip)  # cuenta cada pedido, exista o no la cuenta
+    if not settings.email_enabled:
+        return {
+            "email_enabled": False,
+            "message": "Pide a una persona con rol de administración de tu equipo un enlace para elegir una contraseña nueva.",
+        }
+    user = db.scalar(select(User).where(User.email == payload.email))
+    if user and user.is_active:
+        url, row = create_reset_link(db, user)
+        db.add(AccessLog(email=user.email, event="password_reset_requested", ip=ip))
+        db.commit()
+        mailer.send_email(
+            user.email,
+            "Elige una contraseña nueva para Sectora Studio",
+            f"Hola {user.name}:\n\nPara elegir una contraseña nueva, abre este enlace (vence en "
+            f"{settings.password_reset_ttl_minutes} minutos y sirve una sola vez):\n\n{url}\n\n"
+            "Si no lo pediste, ignora este correo: tu contraseña no cambia.",
+        )
+    # Misma respuesta exista o no la cuenta, para no revelar qué correos están registrados.
+    return {"email_enabled": True, "message": "Si el correo está registrado, te enviamos un enlace para elegir una contraseña nueva."}
+
+
+@app.post("/api/auth/password-reset/confirm")
+def confirm_password_reset(
+    payload: PasswordResetConfirm, request: Request, response: Response, db: Session = Depends(get_db)
+):
+    row = db.scalar(select(PasswordResetToken).where(PasswordResetToken.token_hash == hash_token(payload.token)))
+    if row is None or row.used or _aware(row.expires_at) <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="El enlace no es válido o ya venció. Pide uno nuevo.")
+    user = db.get(User, row.user_id)
+    if user is None or not user.is_active:
+        raise HTTPException(status_code=400, detail="El enlace no es válido o ya venció. Pide uno nuevo.")
+    user.password_hash = hash_password(payload.password)
+    row.used = True
+    revoke_sessions(db, user.id)
+    db.add(AccessLog(email=user.email, event="password_reset_done", ip=client_ip(request)))
+    db.commit()
+    clear_session_cookie(response)
+    return {"ok": True, "message": "Listo. Ya puedes iniciar sesión con tu contraseña nueva."}
+
+
+@app.post("/api/auth/change-password")
+def change_password(
+    payload: PasswordChange, request: Request,
+    context: AuthContext = Depends(get_auth_context), db: Session = Depends(get_db),
+):
+    user = db.get(User, context.user.id)
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="La contraseña actual no es correcta.")
+    user.password_hash = hash_password(payload.new_password)
+    revoke_sessions(db, user.id, keep_session_id=context.session.id)
+    db.add(AccessLog(email=user.email, event="password_changed", ip=client_ip(request)))
+    db.commit()
+    return {"ok": True, "message": "Contraseña actualizada. Se cerraron tus otras sesiones."}
+
+
+@app.post("/api/organization/members/{user_id}/reset-link", response_model=ResetLinkRead)
+def member_reset_link(
+    user_id: int, request: Request,
+    context: AuthContext = Depends(require_manager), db: Session = Depends(get_db),
+):
+    if user_id == context.user.id:
+        raise HTTPException(status_code=409, detail="Para tu propia cuenta usa «Cambiar contraseña».")
+    membership = db.scalar(
+        select(Membership).where(Membership.user_id == user_id, Membership.organization_id == context.organization.id)
+    )
+    if membership is None:
+        raise HTTPException(status_code=404, detail="Esa persona no es parte del equipo.")
+    if membership.role in MANAGE_ROLES and context.role != "owner":
+        raise HTTPException(status_code=403, detail="Solo la persona dueña puede generar enlaces para administradores.")
+    user = db.get(User, user_id)
+    url, row = create_reset_link(db, user)
+    db.add(AccessLog(email=user.email, event="reset_link_created", ip=client_ip(request)))
+    db.commit()
+    return ResetLinkRead(url=url, expires_at=row.expires_at)
 
 
 @app.get("/api/organization/members", response_model=list[MemberRead])
@@ -552,3 +695,8 @@ def recent_activities(
         )
         for activity, campaign_name in rows
     ]
+
+
+# La web compilada se sirve al final, para que nunca tape una ruta de la API.
+if settings.web_dist_dir and Path(settings.web_dist_dir).is_dir():
+    app.mount("/", StaticFiles(directory=settings.web_dist_dir, html=True), name="web")

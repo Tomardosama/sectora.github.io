@@ -185,17 +185,44 @@ class OrganizationRead(BaseModel):
 
 
 class SessionRead(BaseModel):
-    token: str
+    """El token de sesión no viaja en el cuerpo: va en una cookie HttpOnly."""
+
     expires_at: datetime
+    csrf_token: str
     user: UserRead
     organization: OrganizationRead
     organizations: list[OrganizationRead]
 
 
 class MeRead(BaseModel):
+    csrf_token: str
     user: UserRead
     organization: OrganizationRead
     organizations: list[OrganizationRead]
+
+
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+    @field_validator("email")
+    @classmethod
+    def lower_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=10, max_length=200)
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=10, max_length=200)
+
+
+class ResetLinkRead(BaseModel):
+    url: str
+    expires_at: datetime
 
 
 class MemberRead(BaseModel):

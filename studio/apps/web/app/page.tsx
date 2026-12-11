@@ -28,15 +28,20 @@ type CampaignForm = {
 };
 type Organization = { id: number; name: string; country: string; currency: string; role: Role };
 type UserInfo = { id: number; name: string; email: string };
-type Session = { token: string; user: UserInfo; organization: Organization; organizations: Organization[] };
+type Session = { csrf: string; user: UserInfo; organization: Organization; organizations: Organization[] };
+type SessionPayload = { csrf_token: string; user: UserInfo; organization: Organization; organizations: Organization[] };
 type AuthConfig = { signup_open: boolean; bootstrap_required: boolean };
 type Member = { user_id: number; name: string; email: string; role: Role; created_at: string };
 type Suggestion = { reply: string; needs_human: boolean; reason?: string; missing_information?: string[] };
 
-const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
+// NEXT_PUBLIC_API_URL="/" significa que la API sirve esta misma web (producción): mismo origen, sin CORS.
+const API_SETTING = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "");
+const HAS_API = API_SETTING !== "";
+const API = API_SETTING === "/" ? "" : API_SETTING.replace(/\/$/, "");
 const STORAGE_KEY = "inmopilot.drafts.v1";
 const ONBOARDING_KEY = "inmopilot.onboarding.done";
-const SESSION_KEY = "sectora.session.v1";
+// Solo se recuerda qué organización estaba abierta. La sesión vive en una cookie HttpOnly.
+const ORG_KEY = "sectora.organization.v1";
 const areas = ["El Poblado", "Envigado", "Sabaneta", "Itagüí", "La Estrella", "San Antonio de Prado"];
 const types = [
   ["property_sale", "Venta de propiedad"], ["property_rent", "Arriendo"],
@@ -63,8 +68,9 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const readLocal = (): Draft[] => {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]") as Draft[]; } catch { return []; }
 };
-const readSession = (): Session | null => {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null") as Session | null; } catch { return null; }
+const readOrgId = (): number | null => {
+  const value = Number(localStorage.getItem(ORG_KEY));
+  return Number.isInteger(value) && value > 0 ? value : null;
 };
 const statusLabel = (status: string) => status === "pending_review" ? "En revisión" : status === "approved" ? "Aprobada" : status === "changes_requested" ? "Cambios solicitados" : "Borrador";
 const agentLabel = (source?: string) => source === "agent:ficha_propiedad" ? "Ficha IA" : source === "agent:guion_video" ? "Guion IA" : "";
@@ -91,7 +97,11 @@ export default function Home() {
   const [step, setStep] = useState(0);
   const [session, setSession] = useState<Session | null>(null);
   const [authConfig, setAuthConfig] = useState<AuthConfig | null>(null);
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
+  const [authInfo, setAuthInfo] = useState("");
+  const [resetToken, setResetToken] = useState<string | null>(null);
+  const [resetLink, setResetLink] = useState<{ name: string; url: string } | null>(null);
+  const [passwordForm, setPasswordForm] = useState({ current: "", next: "", open: false });
   const [authForm, setAuthForm] = useState({ organization_name: "", name: "", email: "", password: "" });
   const [authError, setAuthError] = useState("");
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -112,7 +122,7 @@ export default function Home() {
   });
 
   const role = session?.organization.role;
-  const needsAuth = api === "online" && !session;
+  const needsAuth = api === "online" && (!session || resetToken !== null);
   const canEdit = !session || (role !== undefined && EDIT_ROLES.includes(role));
   const canReview = !!session && role !== undefined && REVIEW_ROLES.includes(role);
   const canManage = !!session && role !== undefined && MANAGE_ROLES.includes(role);
@@ -126,24 +136,18 @@ export default function Home() {
     return matchesSearch && matchesStatus;
   }), [drafts, searchTerm, statusFilter]);
 
-  function saveSession(next: Session | null) {
-    if (next) localStorage.setItem(SESSION_KEY, JSON.stringify(next));
-    else localStorage.removeItem(SESSION_KEY);
-    setSession(next);
-  }
-
   async function loadAuthConfig() {
     try {
-      const response = await fetch(API + "/api/auth/config");
+      const response = await fetch(API + "/api/auth/config", { credentials: "include" });
       const config = await response.json() as AuthConfig;
       setAuthConfig(config);
-      setAuthMode(config.bootstrap_required ? "register" : "login");
+      setAuthMode(mode => mode === "reset" || mode === "forgot" ? mode : config.bootstrap_required ? "register" : "login");
     } catch { setAuthConfig(null); }
   }
 
   function signOutLocal(message = "") {
-    saveSession(null);
-    setDrafts([]); setSummary(null); setMembers([]); setSuggestion(null); setExpanded(null);
+    setSession(null);
+    setDrafts([]); setSummary(null); setMembers([]); setSuggestion(null); setExpanded(null); setResetLink(null);
     setAuthError(message);
     void loadAuthConfig();
   }
@@ -151,10 +155,10 @@ export default function Home() {
   async function request<T>(path: string, init: RequestInit = {}, current: Session | null = session): Promise<T> {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (current) {
-      headers.Authorization = "Bearer " + current.token;
       headers["X-Organization-Id"] = String(current.organization.id);
+      headers["X-CSRF-Token"] = current.csrf;
     }
-    const response = await fetch(API + path, { ...init, headers });
+    const response = await fetch(API + path, { ...init, headers, credentials: "include" });
     const data: unknown = await response.json().catch(() => null);
     if (response.status === 401 && current) {
       signOutLocal("Tu sesión expiró. Vuelve a iniciar sesión.");
@@ -169,8 +173,8 @@ export default function Home() {
     setDrafts(items);
   }
 
-  async function load(current: Session | null = session) {
-    if (!API) { setDrafts(readLocal()); setSummary(null); setApi("demo"); return; }
+  async function load(orgId: number | null = session?.organization.id ?? null): Promise<void> {
+    if (!HAS_API) { setDrafts(readLocal()); setSummary(null); setApi("demo"); return; }
     try {
       const health = await fetch(API + "/health");
       if (!health.ok) throw new Error("API unavailable");
@@ -178,11 +182,23 @@ export default function Home() {
       setDrafts(readLocal()); setSummary(null); setApi("offline"); return;
     }
     setApi("online");
-    if (!current) { setDrafts([]); setSummary(null); await loadAuthConfig(); return; }
+    let me: SessionPayload;
     try {
-      const me = await request<{ user: UserInfo; organization: Organization; organizations: Organization[] }>("/api/auth/me", {}, current);
-      const fresh: Session = { ...current, user: me.user, organization: me.organization, organizations: me.organizations };
-      saveSession(fresh);
+      const response = await fetch(API + "/api/auth/me", {
+        credentials: "include",
+        headers: orgId ? { "X-Organization-Id": String(orgId) } : {},
+      });
+      if (response.status === 401) { signOutLocal(); return; }
+      if (response.status === 403 && orgId) { localStorage.removeItem(ORG_KEY); return load(null); }
+      if (!response.ok) throw new Error("No pudimos cargar tu sesión.");
+      me = await response.json() as SessionPayload;
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "No pudimos cargar tu sesión."); return;
+    }
+    const fresh: Session = { csrf: me.csrf_token, user: me.user, organization: me.organization, organizations: me.organizations };
+    setSession(fresh);
+    localStorage.setItem(ORG_KEY, String(fresh.organization.id));
+    try {
       const [items, totals, team] = await Promise.all([
         request<Draft[]>("/api/campaigns", {}, fresh),
         request<DashboardSummary>("/api/dashboard/summary", {}, fresh),
@@ -190,34 +206,50 @@ export default function Home() {
       ]);
       setDrafts(items); setSummary(totals); setMembers(team);
     } catch (error) {
-      if (readSession()) setNotice(error instanceof Error ? error.message : "No pudimos cargar tu espacio de trabajo.");
+      setNotice(error instanceof Error ? error.message : "No pudimos cargar tu espacio de trabajo.");
     }
   }
 
   useEffect(() => {
-    const stored = readSession();
-    setSession(stored);
-    void load(stored);
+    // Enlace de recuperación: el token llega en el fragmento (#reset=...), que el navegador no envía a ningún servidor.
+    const match = window.location.hash.match(/^#reset=([\w-]{20,200})$/);
+    if (match) { setResetToken(match[1]); setAuthMode("reset"); }
+    void load(readOrgId());
     if (!localStorage.getItem(ONBOARDING_KEY)) setOnboardingOpen(true);
-    // Solo al montar: load recibe la sesión explícitamente.
+    // Solo al montar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function changeAuthMode(mode: "login" | "register" | "forgot") {
+    setAuthMode(mode); setAuthError(""); setAuthInfo("");
+  }
+
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true); setAuthError("");
+    setBusy(true); setAuthError(""); setAuthInfo("");
     try {
+      if (authMode === "forgot") {
+        const result = await request<{ message: string }>("/api/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email: authForm.email }) }, null);
+        setAuthInfo(result.message);
+        return;
+      }
+      if (authMode === "reset") {
+        const result = await request<{ message: string }>("/api/auth/password-reset/confirm", { method: "POST", body: JSON.stringify({ token: resetToken, password: authForm.password }) }, null);
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        setResetToken(null); setSession(null);
+        setAuthForm(current => ({ ...current, password: "" }));
+        setAuthMode("login"); setAuthInfo(result.message);
+        return;
+      }
       const body = authMode === "register"
         ? { organization_name: authForm.organization_name, name: authForm.name, email: authForm.email, password: authForm.password, country: "Colombia", currency: "COP" }
         : { email: authForm.email, password: authForm.password };
-      const data = await request<Session>(authMode === "register" ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: JSON.stringify(body) }, null);
-      const next: Session = { token: data.token, user: data.user, organization: data.organization, organizations: data.organizations };
-      saveSession(next);
+      const data = await request<SessionPayload>(authMode === "register" ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: JSON.stringify(body) }, null);
       setAuthForm(current => ({ ...current, password: "" }));
       setNotice(authMode === "register" ? "Tu espacio de trabajo está listo. Suma a tu equipo desde la tarjeta Equipo." : "");
-      await load(next);
+      await load(data.organization.id);
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : "No pudimos iniciar sesión.");
+      setAuthError(error instanceof Error ? error.message : "No pudimos completar la acción.");
     } finally { setBusy(false); }
   }
 
@@ -229,12 +261,32 @@ export default function Home() {
 
   async function switchOrganization(id: number) {
     if (!session) return;
-    const organization = session.organizations.find(item => item.id === id);
-    if (!organization) return;
-    const next = { ...session, organization };
-    saveSession(next);
-    setExpanded(null); setSuggestion(null);
-    await load(next);
+    setExpanded(null); setSuggestion(null); setResetLink(null);
+    await load(id);
+  }
+
+  async function createResetLink(member: Member) {
+    setTeamNotice(""); setResetLink(null);
+    try {
+      const result = await request<{ url: string }>(`/api/organization/members/${member.user_id}/reset-link`, { method: "POST" });
+      setResetLink({ name: member.name, url: result.url });
+    } catch (error) { setTeamNotice(error instanceof Error ? error.message : "No pudimos generar el enlace."); }
+  }
+
+  async function copyResetLink() {
+    if (!resetLink) return;
+    try { await navigator.clipboard.writeText(resetLink.url); setTeamNotice("Enlace copiado. Compártelo por un canal privado: vence en 60 minutos y sirve una sola vez."); }
+    catch { setTeamNotice("No pudimos copiar automáticamente. Selecciona el enlace y cópialo."); }
+  }
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setTeamNotice("");
+    try {
+      const result = await request<{ message: string }>("/api/auth/change-password", { method: "POST", body: JSON.stringify({ current_password: passwordForm.current, new_password: passwordForm.next }) });
+      setTeamNotice(result.message);
+      setPasswordForm({ current: "", next: "", open: false });
+    } catch (error) { setTeamNotice(error instanceof Error ? error.message : "No pudimos cambiar la contraseña."); }
   }
 
   function finishOnboarding() {
@@ -427,12 +479,19 @@ export default function Home() {
             </section>}
 
             {session && <section className="surface tool-card" id="equipo"><span className="eyebrow">EQUIPO · {orgName.toUpperCase()}</span><h2>Personas y roles</h2>
-              <ul className="member-list">{members.map(member => <li key={member.user_id}><span className="avatar">{initials(member.name)}</span><span><strong>{member.name}</strong><small>{member.email}</small></span><b>{roleLabels[member.role]}</b></li>)}</ul>
+              <ul className="member-list">{members.map(member => <li key={member.user_id}><span className="avatar">{initials(member.name)}</span><span><strong>{member.name}</strong><small>{member.email}</small></span><b>{roleLabels[member.role]}</b>{canManage && session && member.user_id !== session.user.id && (role === "owner" || !MANAGE_ROLES.includes(member.role)) && <button className="link-chip" onClick={() => void createResetLink(member)} title={"Generar un enlace para que " + member.name + " elija una contraseña nueva"}>Enlace clave</button>}</li>)}</ul>
+              {resetLink && <div className="suggestion"><p>Enlace para que <strong>{resetLink.name}</strong> elija una contraseña nueva. Vence en 60 minutos y sirve una sola vez.</p><code className="reset-url">{resetLink.url}</code><button className="secondary-button" onClick={() => void copyResetLink()}>Copiar enlace</button></div>}
               {canManage && <form className="tool-form" onSubmit={addMember}>
                 <div className="field-row"><label className="field">Nombre<input required minLength={2} value={memberForm.name} onChange={event => setMemberForm({ ...memberForm, name: event.target.value })} /></label><label className="field">Rol<select value={memberForm.role} onChange={event => setMemberForm({ ...memberForm, role: event.target.value })}><option value="editor">Edición</option><option value="reviewer">Revisión</option><option value="admin">Administración</option></select></label></div>
                 <label className="field">Correo<input type="email" required value={memberForm.email} onChange={event => setMemberForm({ ...memberForm, email: event.target.value })} /></label>
                 <label className="field">Contraseña temporal <span className="field-hint">Mínimo 10 caracteres. Compártela por un canal privado.</span><input type="password" required minLength={10} autoComplete="new-password" value={memberForm.password} onChange={event => setMemberForm({ ...memberForm, password: event.target.value })} /></label>
                 <button className="button-primary">Sumar al equipo <span>→</span></button>
+              </form>}
+              <button type="button" className="back-button password-toggle" aria-expanded={passwordForm.open} onClick={() => setPasswordForm({ ...passwordForm, open: !passwordForm.open })}>{passwordForm.open ? "Cancelar cambio de contraseña" : "Cambiar mi contraseña"}</button>
+              {passwordForm.open && <form className="tool-form" onSubmit={changePassword}>
+                <label className="field">Contraseña actual<input type="password" required autoComplete="current-password" value={passwordForm.current} onChange={event => setPasswordForm({ ...passwordForm, current: event.target.value })} /></label>
+                <label className="field">Contraseña nueva <span className="field-hint">Mínimo 10 caracteres. Se cerrarán tus otras sesiones.</span><input type="password" required minLength={10} autoComplete="new-password" value={passwordForm.next} onChange={event => setPasswordForm({ ...passwordForm, next: event.target.value })} /></label>
+                <button className="button-primary">Guardar contraseña <span>→</span></button>
               </form>}
               {teamNotice && <div className="notice" role="status">{teamNotice}</div>}
             </section>}
@@ -441,24 +500,29 @@ export default function Home() {
             <section className="insight-card"><span className="eyebrow">UNA IDEA PARA CRECER <b>✳</b></span><h3>No cuentes solo conversaciones.<br/><em>Cuenta oportunidades.</em></h3><p>Registra cuántas consultas califican, cuántas visitas se agendan y cuáles avanzan a una oferta. Ahí aparece el verdadero retorno.</p><span className="insight-signature">SECTORA STUDIO <i>·</i> VISIÓN COMERCIAL</span></section>
           </aside>
         </div>
-        <footer className="app-footer"><a className="footer-brand" href="#">sectora<span>studio</span></a><span>Marketing inmobiliario, con criterio comercial.</span><span>Vista previa · v0.3</span></footer>
+        <footer className="app-footer"><a className="footer-brand" href="#">sectora<span>studio</span></a><span>Marketing inmobiliario, con criterio comercial.</span><span>Vista previa · v0.4</span></footer>
       </section>
 
       {needsAuth && <div className="onboarding-backdrop" role="presentation"><section className="onboarding-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <div className="onboarding-top"><span className="brand-mini"><span className="brand-mark">s</span> sectora<span>studio</span></span></div>
         <form className="auth-form" onSubmit={submitAuth}>
-          <span className="eyebrow">{authMode === "register" ? (authConfig?.bootstrap_required ? "PRIMER ACCESO" : "NUEVA ORGANIZACIÓN") : "ACCESO AL EQUIPO"}</span>
-          <h2 id="auth-title">{authMode === "register" ? "Crea tu espacio de trabajo" : "Inicia sesión"}</h2>
-          <p>{authMode === "register" ? "Vas a ser la persona dueña de la organización. Después podrás sumar a tu equipo con su rol." : "Entra con el correo y la contraseña que te dio tu equipo."}</p>
+          <span className="eyebrow">{authMode === "register" ? (authConfig?.bootstrap_required ? "PRIMER ACCESO" : "NUEVA ORGANIZACIÓN") : authMode === "login" ? "ACCESO AL EQUIPO" : "RECUPERAR ACCESO"}</span>
+          <h2 id="auth-title">{authMode === "register" ? "Crea tu espacio de trabajo" : authMode === "forgot" ? "¿Olvidaste tu contraseña?" : authMode === "reset" ? "Elige una contraseña nueva" : "Inicia sesión"}</h2>
+          <p>{authMode === "register" ? "Vas a ser la persona dueña de la organización. Después podrás sumar a tu equipo con su rol." : authMode === "forgot" ? "Escribe tu correo. Si el envío de correos está activo, te mandamos un enlace; si no, te decimos a quién pedírselo." : authMode === "reset" ? "El enlace sirve una sola vez. Al guardar, se cierran tus sesiones abiertas." : "Entra con el correo y la contraseña que te dio tu equipo."}</p>
           {authMode === "register" && <>
             <label className="field">Nombre de la inmobiliaria<input required minLength={2} maxLength={120} value={authForm.organization_name} onChange={event => setAuthForm({ ...authForm, organization_name: event.target.value })} placeholder="Inmobiliaria Restrepo" /></label>
             <label className="field">Tu nombre<input required minLength={2} maxLength={120} autoComplete="name" value={authForm.name} onChange={event => setAuthForm({ ...authForm, name: event.target.value })} /></label>
           </>}
-          <label className="field">Correo<input type="email" required autoComplete="email" value={authForm.email} onChange={event => setAuthForm({ ...authForm, email: event.target.value })} /></label>
-          <label className="field">Contraseña{authMode === "register" && <span className="field-hint">Mínimo 10 caracteres.</span>}<input type="password" required minLength={authMode === "register" ? 10 : 1} autoComplete={authMode === "register" ? "new-password" : "current-password"} value={authForm.password} onChange={event => setAuthForm({ ...authForm, password: event.target.value })} /></label>
+          {authMode !== "reset" && <label className="field">Correo<input type="email" required autoComplete="email" value={authForm.email} onChange={event => setAuthForm({ ...authForm, email: event.target.value })} /></label>}
+          {authMode !== "forgot" && <label className="field">{authMode === "reset" ? "Contraseña nueva" : "Contraseña"}{authMode !== "login" && <span className="field-hint">Mínimo 10 caracteres.</span>}<input type="password" required minLength={authMode === "login" ? 1 : 10} autoComplete={authMode === "login" ? "current-password" : "new-password"} value={authForm.password} onChange={event => setAuthForm({ ...authForm, password: event.target.value })} /></label>}
           {authError && <div className="notice notice-error" role="alert">{authError}</div>}
-          <button className="button-primary" disabled={busy}>{busy ? "Un momento…" : authMode === "register" ? "Crear espacio" : "Entrar"} <span>→</span></button>
-          {authConfig?.signup_open && !authConfig.bootstrap_required && <button type="button" className="back-button" onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setAuthError(""); }}>{authMode === "login" ? "Crear una organización nueva" : "Ya tengo cuenta"}</button>}
+          {authInfo && <div className="notice" role="status">{authInfo}</div>}
+          <button className="button-primary" disabled={busy}>{busy ? "Un momento…" : authMode === "register" ? "Crear espacio" : authMode === "forgot" ? "Pedir enlace" : authMode === "reset" ? "Guardar contraseña" : "Entrar"} <span>→</span></button>
+          <div className="auth-links">
+            {authMode === "login" && <button type="button" className="back-button" onClick={() => changeAuthMode("forgot")}>¿Olvidaste tu contraseña?</button>}
+            {authMode === "forgot" && <button type="button" className="back-button" onClick={() => changeAuthMode("login")}>Volver a iniciar sesión</button>}
+            {authConfig?.signup_open && !authConfig.bootstrap_required && (authMode === "login" || authMode === "register") && <button type="button" className="back-button" onClick={() => changeAuthMode(authMode === "login" ? "register" : "login")}>{authMode === "login" ? "Crear una organización nueva" : "Ya tengo cuenta"}</button>}
+          </div>
         </form>
       </section></div>}
 

@@ -26,10 +26,17 @@ El navegador envía solicitudes HTTP/JSON a FastAPI. FastAPI valida los datos, a
 
 ## Acceso y permisos
 
-- Toda ruta de datos exige `Authorization: Bearer <token>` y filtra por la organización activa. Una campaña de otra organización responde 404, igual que una inexistente.
+- La sesión viaja en una cookie `HttpOnly`, `Secure` y `SameSite=Lax` (`sectora_session`). El JavaScript de la página no puede leerla, y el token nunca aparece en el cuerpo de las respuestas.
+- Los pedidos que cambian datos (POST, PATCH, DELETE) deben traer `X-CSRF-Token`. Ese valor se deriva de la sesión y la página lo recibe en `/api/auth/login` o `/api/auth/me`. Otro sitio no puede calcularlo.
+- Toda ruta de datos filtra por la organización activa. Una campaña de otra organización responde 404, igual que una inexistente.
 - `X-Organization-Id` elige la organización activa cuando una persona pertenece a varias; si no se envía, se usa la primera.
 - El primer registro crea la organización dueña y adopta los borradores creados antes del login. Después el registro queda cerrado salvo `ALLOW_SIGNUP=true`; el resto del equipo lo agrega un `owner` o `admin`.
 - Login: 5 intentos fallidos por correo e IP bloquean 15 minutos. Los errores no revelan si el correo existe.
+- Recuperar la contraseña:
+  - **Con SMTP:** la persona pide un enlace por correo. La respuesta es la misma exista o no la cuenta.
+  - **Sin SMTP:** un `owner` o `admin` genera el enlace desde Equipo. Un `admin` no puede generarlo para el `owner` ni para otros admins.
+  - El enlace lleva el token en el fragmento (`/#reset=…`), así que no llega a servidores ni al `Referer`. Vence en 60 minutos, sirve una sola vez y cierra todas las sesiones de esa persona.
+  - Cambiar la contraseña propia cierra las otras sesiones.
 
 | Acción | owner | admin | editor | reviewer |
 |---|:-:|:-:|:-:|:-:|
@@ -59,19 +66,20 @@ No existe endpoint de publicación. La integración Meta permanece desactivada.
 - Al iniciar, la API crea las tablas nuevas y agrega a `campaign_drafts` las columnas que falten (`upgrade_schema`), sin borrar datos.
 - En SQLite se habilitan claves foráneas y timeout de bloqueo.
 - En contenedor, el archivo debe residir en un volumen persistente. No guardar la base en el filesystem efímero del contenedor.
-- SQLite serializa escrituras. Si el producto pasa a múltiples equipos activos, varias instancias o escritura concurrente alta, migrar a PostgreSQL.
+- SQLite para desarrollo local; PostgreSQL en producción (`deploy/compose.yaml`). Las URL `postgres://` y `postgresql://` se convierten solas al driver psycopg.
+- CI corre la suite completa de la API contra SQLite y contra PostgreSQL 16.
 
 ## Seguridad y límites actuales
 
-- El token de sesión vive en el navegador (`localStorage`). Antes de abrir el producto a clientes externos conviene pasar a cookies `HttpOnly` con protección CSRF.
-- El límite de intentos de login vive en memoria: se reinicia con la API y no se comparte entre instancias.
-- No hay recuperación de contraseña por correo todavía; un `owner` o `admin` puede volver a agregar a la persona.
+- En producción la API sirve también la web compilada (`WEB_DIST_DIR`). Todo queda en un solo origen: la cookie es propia del sitio y CORS no se usa.
+- El límite de intentos de login vive en memoria: se reinicia con la API y no se comparte entre instancias. Alcanza para una sola instancia; con varias, pasarlo a Redis o a la base.
+- Detrás del proxy, uvicorn toma la IP real de `X-Forwarded-For` (`--proxy-headers`). La API no debe exponerse sin el proxy.
 - CORS debe restringirse a los dominios reales. Los secretos de Meta y de IA solo viven en el backend como variables secretas, nunca en el navegador o repositorio.
 
 ## Próxima evolución
 
-1. Cookies `HttpOnly` + CSRF y recuperación de contraseña.
-2. Migraciones versionadas con Alembic.
-3. PostgreSQL administrado antes de alta concurrencia o despliegue horizontal.
-4. Leads, etapas del embudo y reportes (etapa 3 del roadmap).
+1. Primer piloto en un servidor (`deploy/`).
+2. Leads, etapas del embudo y reportes (etapa 3 del roadmap).
+3. Migraciones versionadas con Alembic cuando cambie el esquema existente.
+4. Límite de intentos compartido si hay más de una instancia.
 5. Integración Meta en modo lectura y luego publicación con aprobación explícita.

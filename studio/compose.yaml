@@ -9,6 +9,7 @@ services:
       APP_ENV: development
       DATABASE_URL: sqlite:////var/lib/inmopilot/inmopilot.db
       CORS_ORIGINS: http://localhost:3000
+      PUBLIC_APP_URL: http://localhost:8000
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
       ENGINE_URL: ${ENGINE_URL:-http://host.docker.internal:8001}
       ENGINE_API_KEY: ${ENGINE_API_KEY:-}
