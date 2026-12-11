@@ -1,11 +1,15 @@
+import hmac
+import os
 import re
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from .ai_service import generate_agent_draft
+from .content_agents import CONTENT_AGENTS, GenerateRequest, generate_content, list_content_agents
 from .database import Base, engine, get_db
 from .models import AgentSpecification
 from .orm_models import AgentExecutionRecord, AgentSpecificationRecord
@@ -131,6 +135,44 @@ def list_available_tools():
         "items": TOOL_CATALOG,
         "notice": "Catálogo informativo. Las integraciones están deshabilitadas y no ejecutan acciones.",
     }
+
+
+def require_engine_key(
+    key: Annotated[str | None, Header(alias="X-Engine-Key")] = None,
+) -> None:
+    """Si ENGINE_API_KEY está configurada, solo quien la conoce (Sectora Studio) puede generar contenido."""
+    expected = os.getenv("ENGINE_API_KEY", "")
+    if expected and (key is None or not hmac.compare_digest(key, expected)):
+        raise HTTPException(status_code=401, detail="Clave del motor no válida.")
+
+
+@app.get("/api/v1/content-agents")
+def get_content_agents():
+    return {
+        "items": list_content_agents(),
+        "notice": "Los agentes proponen borradores. Nada se publica sin aprobación humana.",
+    }
+
+
+@app.post("/api/v1/content-agents/{agent_id}/generate")
+def generate_with_content_agent(
+    agent_id: str,
+    request: GenerateRequest,
+    _key: None = Depends(require_engine_key),
+):
+    if agent_id not in CONTENT_AGENTS:
+        raise HTTPException(status_code=404, detail="No existe ese agente de contenido.")
+    try:
+        return generate_content(agent_id, request.brief)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="No se pudo generar el contenido con el proveedor de IA. Revisa la configuración y vuelve a intentar.",
+        ) from exc
 
 
 @app.post("/api/v1/intake/draft")

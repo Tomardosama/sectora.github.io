@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from sqlalchemy import create_engine, event
-from sqlalchemy.engine import make_url
+from sqlalchemy import create_engine, event, inspect, text
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
@@ -36,6 +36,33 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 class Base(DeclarativeBase):
     pass
+
+
+# Columnas agregadas después de la primera versión. create_all no modifica tablas existentes,
+# así que una base creada antes del login las recibe aquí, sin perder datos.
+LEGACY_COLUMNS = {
+    "campaign_drafts": {
+        "organization_id": "INTEGER REFERENCES organizations(id)",
+        "created_by_user_id": "INTEGER REFERENCES users(id)",
+        "source": "VARCHAR(60) NOT NULL DEFAULT 'manual'",
+        "agent_output": "TEXT",
+    },
+}
+
+
+def upgrade_schema(target: Engine) -> list[str]:
+    added = []
+    inspector = inspect(target)
+    with target.begin() as connection:
+        for table, columns in LEGACY_COLUMNS.items():
+            if not inspector.has_table(table):
+                continue
+            existing = {column["name"] for column in inspector.get_columns(table)}
+            for name, ddl in columns.items():
+                if name not in existing:
+                    connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                    added.append(f"{table}.{name}")
+    return added
 
 
 def get_db():

@@ -72,5 +72,6 @@ cd apps/api; python -m uvicorn app.main:app --reload --port 8001
 
 ## Estado
 
-- Studio y Engine son MVP técnicos. **Studio todavía no tiene login ni aislamiento por cliente**: no cargar datos reales de clientes hasta completar la etapa 2 de [`studio/docs/ROADMAP.md`](studio/docs/ROADMAP.md).
-- Engine no ejecuta acciones externas: solo especificaciones y simulaciones.
+- Studio tiene login, organizaciones, roles (dueño, admin, edición, revisión) y datos separados por organización. Antes de abrirlo a clientes externos faltan los puntos pendientes de la etapa 2 de [`studio/docs/ROADMAP.md`](studio/docs/ROADMAP.md).
+- Engine expone 3 agentes de contenido (ficha de propiedad, guion de video y respuesta a consultas). Studio los usa para crear borradores; nada se publica ni se envía sin revisión humana. `AI_PROVIDER=local` usa plantillas sin IA; `AI_PROVIDER=openai` usa el modelo de `OPENAI_MODEL`.
+- Engine no ejecuta acciones externas.
