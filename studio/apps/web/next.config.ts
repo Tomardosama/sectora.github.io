@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  ...(isGitHubPages ? { basePath: "/AutoMarketing" } : {}),
+  ...(isGitHubPages ? { basePath: process.env.PAGES_BASE_PATH ?? "/Sectora/studio" } : {}),
 };
 
 export default nextConfig;
