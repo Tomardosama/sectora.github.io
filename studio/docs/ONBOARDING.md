@@ -1,10 +1,10 @@
-# Onboarding de InmoPilot
+# Onboarding de Sectora Studio
 
 La interfaz incluye una guía inicial de cinco pasos. Se abre la primera vez que el usuario entra, puede saltarse en cualquier momento y puede volver a abrirse desde el icono de ayuda o desde el enlace "Ver guía rápida".
 
 ## Recorrido
 
-1. **Tu espacio:** qué es InmoPilot y para qué sirve.
+1. **Tu espacio:** qué es Sectora Studio y para qué sirve.
 2. **Objetivo:** venta, arriendo, captación de propietarios o reconocimiento de marca.
 3. **Inversión:** presupuesto y duración por campaña. Se aclara que planificar no equivale a cobrar.
 4. **Revisión:** calidad de la información, textos y políticas de anuncios de vivienda.

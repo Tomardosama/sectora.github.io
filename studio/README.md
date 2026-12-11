@@ -1,4 +1,4 @@
-# InmoPilot
+# Sectora Studio (ex InmoPilot)
 
 **Marketing operations para inmobiliarias.** Planifica campañas, ordena borradores, valida información y convierte conversaciones en oportunidades comerciales.
 

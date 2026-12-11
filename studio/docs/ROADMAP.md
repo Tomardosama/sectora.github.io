@@ -1,7 +1,7 @@
-# Roadmap de InmoPilot
+# Roadmap de Sectora Studio
 
 ## Etapa 1 — Base funcional
-- [x] Interfaz InmoPilot y onboarding opcional.
+- [x] Interfaz (ex InmoPilot) y onboarding opcional.
 - [x] API FastAPI y persistencia SQLAlchemy/SQLite.
 - [x] CRUD controlado de borradores.
 - [x] Estados de revisión separados de publicación.

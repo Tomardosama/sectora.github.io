@@ -1,4 +1,4 @@
-# InmoPilot — arquitectura técnica
+# Sectora Studio — arquitectura técnica
 
 ## Componentes
 

@@ -1,4 +1,4 @@
-# InmoPilot — inicio local
+# Sectora Studio — inicio local
 
 ## Requisitos
 

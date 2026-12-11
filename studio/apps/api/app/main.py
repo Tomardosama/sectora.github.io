@@ -28,7 +28,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="InmoPilot API",
+    title="Sectora Studio API",
     version="0.2.0",
     description="API de planificación, revisión y seguimiento de campañas inmobiliarias.",
     lifespan=lifespan,
